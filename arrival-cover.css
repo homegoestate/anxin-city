@@ -119,28 +119,6 @@ html[data-city-entry="cover"] #arrival-cover::before {
   box-shadow: 0 0 0 8px #243e33;
 }
 
-.arrival-mission {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 17px;
-  border: 1px solid rgb(255 247 225 / 57%);
-  border-radius: 999px;
-  color: #fff9e9;
-  background: rgb(15 34 28 / 75%);
-  font-size: 13px;
-  font-weight: 550;
-  letter-spacing: .08em;
-}
-
-.arrival-mission span {
-  font-family: system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1;
-}
-
 .arrival-scene {
   display: flex;
   flex: 1;
@@ -204,8 +182,10 @@ html[data-city-entry="cover"] #arrival-cover::before {
 }
 
 .arrival-choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto;
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
   gap: 12px;
   margin-top: clamp(22px, 4vh, 46px);
@@ -232,22 +212,24 @@ html[data-city-entry="cover"] #arrival-cover::before {
   height: 21px;
 }
 
-.arrival-market {
+.arrival-choices .arrival-assess {
+  grid-column: 1 / -1;
+  justify-content: space-between;
   border: 1px solid #ffdfaa;
   color: #2b3025;
   background: var(--arrival-gold);
   box-shadow: 0 4px 20px rgb(8 19 14 / 23%);
 }
 
-.arrival-map {
+.arrival-map, .arrival-market {
   border: 1px solid #e3e7dcb0;
   color: var(--arrival-ivory);
   background: rgb(19 44 36 / 85%);
 }
 
 @media (hover: hover) {
-  .arrival-market:hover { background: #ffe0a8; }
-  .arrival-map:hover, .arrival-mission:hover { background: #355244; }
+  .arrival-assess:hover { background: #ffe0a8; }
+  .arrival-map:hover, .arrival-market:hover { background: #355244; }
 }
 
 @media (max-width: 1024px) and (orientation: portrait) {
@@ -273,11 +255,10 @@ html[data-city-entry="cover"] #arrival-cover::before {
   .arrival-emblem { width: 37px; height: 37px; }
   .arrival-brand strong { font-size: 16px; }
   .arrival-brand span { font-size: 10px; }
-  .arrival-mission { padding-inline: 13px; font-size: 12px; }
 
   .arrival-scene {
     align-items: flex-end;
-    padding: clamp(170px, 30svh, 350px) 0 0;
+    padding: clamp(108px, 19svh, 280px) 0 0;
   }
 
   .arrival-story { width: 100%; }
@@ -296,7 +277,7 @@ html[data-city-entry="cover"] #arrival-cover::before {
   .arrival-period { font-size: .68em; }
   .arrival-invitation { margin-top: 12px; font-size: 15px; line-height: 1.75; }
   .arrival-choices {
-    display: grid;
+    width: 100%;
     grid-template-columns: minmax(max-content, 1.2fr) minmax(max-content, 1fr);
     gap: 8px;
     max-width: 415px;
@@ -322,18 +303,17 @@ html[data-city-entry="cover"] #arrival-cover::before {
   .arrival-emblem { width: 34px; height: 34px; }
   .arrival-brand strong { font-size: 15px; }
   .arrival-brand span { font-size: 10px; }
-  .arrival-mission { min-height: 44px; }
   .arrival-scene { padding: 12px 0 0; }
   .arrival-place { margin-bottom: 7px; font-size: 11px; }
   #arrival-title { font-size: clamp(36px, 6.9vw, 62px); line-height: 1.25; letter-spacing: .01em; }
   #arrival-title > span { display: inline; }
   .arrival-period { font-size: .65em; }
   .arrival-invitation { margin-top: 7px; font-size: 14px; line-height: 1.6; }
-  .arrival-choices { gap: 9px; margin-top: 14px; }
+  .arrival-choices { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
   .arrival-choices a { min-height: 44px; padding: 9px 15px; font-size: 14px; }
   .arrival-choices svg { width: 17px; height: 17px; }
 }
 
 @media (forced-colors: active) {
-  .arrival-choices a, .arrival-mission { border: 1px solid LinkText; }
+  .arrival-choices a { border: 1px solid LinkText; }
 }

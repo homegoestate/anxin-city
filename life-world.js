@@ -7,8 +7,9 @@ import { createCrowd, createMarketVendors, idlePose, stepPose, vendorPose } from
 import { createOverviewWalkers, overviewTrails } from './life-overview-walkers.js?v=28.0.0';
 import { districtWalks } from './district-stories.js?v=27.0.0';
 import { makeDistrictMiniature } from './district-miniatures.js?v=27.0.0';
-import { makeStreetNeighborhood, marketVendorAt, planWalk, walkablePoint } from './street-scenery.js?v=31.0.0';
+import { makeStreetNeighborhood, marketVendorAt, planWalk, walkablePoint } from './street-scenery.js?v=32.0.0';
 import { dressMarketScene } from './market-craft.js?v=31.0.0';
+import { mountStreetHorizon, streetLighting } from './street-horizon.js?v=32.0.0';
 
 // SVG label points are inside their districts. The small southern districts use
 // two other interior points so their neighbouring scenes can sit side by side.
@@ -353,10 +354,11 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   let streetPlace=null,crowd=null,crowdPlace=null,paused=reduced.matches,ambientTime=0,timer=0,conversation=null;
   const touching=new Set();
   const overviewAim=new THREE.Vector3(0,.22,0),overviewOffset=new THREE.Vector3(0,100,82);
-  const localOffset=new THREE.Vector3(21,54,118);
-  const marketOffset=new THREE.Vector3(16,45,118);
+  const localOffset=new THREE.Vector3(17,29,118);
+  const marketOffset=new THREE.Vector3(16,42,118);
   const streetOffset=place=>place.id==='shuixian-morning'?marketOffset:localOffset;
-  let marketFinish=null,vendors=[],marketTime=0;
+  let restoreSurfaces=null,vendors=[],marketTime=0;
+  let horizon=null;
   let regionBounds=null;
   function viewSpan(place){
     const aspect=width/height;
@@ -375,7 +377,9 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   }
   function lightAt(target,radius){
     sun.target.position.copy(target);
-    sun.position.copy(target).add(streetPlace?.id==='shuixian-morning'?new THREE.Vector3(34,53,23):new THREE.Vector3(-35,75,45));
+    const offset=streetPlace?.id==='shuixian-morning'?new THREE.Vector3(34,53,23):
+      streetPlace?new THREE.Vector3(-39,46,24):new THREE.Vector3(-35,75,45);
+    sun.position.copy(target).add(offset);
     const shadow=sun.shadow.camera;
     shadow.left=shadow.bottom=-radius; shadow.right=shadow.top=radius;
     shadow.updateProjectionMatrix();
@@ -388,7 +392,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   }
   function endpoint(place,x,y,z){return new THREE.Vector3(x,y,z).multiplyScalar(place.scale).add(place.root.position);}
   function destination(place){
-    return place?endpoint(place,.0,1.04,.78):overviewAim.clone();
+    return place?endpoint(place,.0,place.id==='shuixian-morning'?1.04:1.48,.78):overviewAim.clone();
   }
   function newCameraMotion(place){
     const initialSpan=span/camera.zoom;
@@ -439,8 +443,9 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   function setStage(place){
     if(place===streetPlace) return;
     const former=streetPlace;stroll=null;
+    horizon?.dispose();horizon=null;
     if(former){
-      if(marketFinish){marketFinish();marketFinish=null;vendors=[];}
+      if(restoreSurfaces){restoreSurfaces();restoreSurfaces=null;vendors=[];}
       former.root.scale.copy(former.mapScale);
       if(former.detail){
         former.detail.removeFromParent();disposeObjects(former.detail);
@@ -470,7 +475,10 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
       localKit.releaseSources();shadows(detail);place.root.add(detail);place.detail=detail;
       const time=place.id.split('-').at(-1),palette=streetColors[time];
       if(!skies.has(time))skies.set(time,skyTexture(palette.sky));
-      scene.background=skies.get(time);scene.fog=new THREE.Fog(shore.has(place.district)?0xb6d9d2:palette.haze,22*place.scale,74*place.scale);
+      const light=streetLighting(place);
+      scene.background=skies.get(time);scene.fog=new THREE.Fog(light.haze,22*place.scale,74*place.scale);
+      hemisphere.color.setHex(light.sky);hemisphere.groundColor.setHex(light.bounce);
+      hemisphere.intensity=1.55;sun.intensity=2.13;
       controls.minZoom=.78;controls.maxZoom=2.6;
       if(crowdPlace!==place){
         crowd?.dispose();
@@ -478,15 +486,16 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
         crowdPlace=place;place.root.add(crowd.root);
       }
       crowd.root.visible=true;crowd.hold(null);
-      sun.color.setHex(streetColors[place.id.split('-').at(-1)].sun);
+      sun.color.setHex(light.sun);
       if(isMarket){
         marketTime=0;
         hemisphere.color.setHex(0xf3faf7);hemisphere.groundColor.setHex(0xc4ad94);
         hemisphere.intensity=1.59;sun.color.setHex(0xffe9c9);sun.intensity=2.42;
-        const terrainMeshes=detail.children.filter(child=>!child.userData.marketVendor);
-        marketFinish=dressMarketScene([...terrainMeshes.map(o=>[o,'quarter']),[place.landmark,'landmark'],[place.resident.root,'person'],[crowd.root,'person'],[player.root,'person'],...vendors.map(v=>[v.rig.root,'person'])]);
         vendorPose(place.resident,0,1.05);
       }
+      const terrainMeshes=detail.children.filter(child=>!child.userData.marketVendor&&child!==place.resident.root);
+      restoreSurfaces=dressMarketScene([...terrainMeshes.map(o=>[o,'quarter']),[place.landmark,'landmark'],[place.resident.root,'person'],[crowd.root,'person'],[player.root,'person'],...vendors.map(v=>[v.rig.root,'person'])]);
+      horizon=mountStreetHorizon(detail,place,invalidate);
     }else{
       scene.background=overviewSky;scene.fog=null;controls.minZoom=.62;controls.maxZoom=7;
       sun.color.setHex(0xfff2df);
@@ -532,6 +541,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
       const elapsed=Math.min(dt,220)/1000;
       ambientTime+=elapsed;
       if(streetPlace){
+        horizon?.update(ambientTime);
         crowd.update(elapsed,ambientTime);
         if(vendors.length){
           marketTime+=elapsed;
@@ -826,7 +836,8 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   function destroy(){
     if(disposed) return;
     disposed=true; motion=null; cancelAnimationFrame(frame);clearTimeout(timer);
-    marketFinish?.();marketFinish=null;
+    horizon?.dispose();horizon=null;
+    restoreSurfaces?.();restoreSurfaces=null;
     portraits.clear();crowd?.dispose();for(const sky of skies.values())sky.dispose();reduced.removeEventListener('change',syncMotionPreference);
     resizeObserver.disconnect(); observer.disconnect(); layers.disconnect();
     document.removeEventListener('visibilitychange',suspend);document.removeEventListener('visibilitychange',checkTopLayer);

@@ -20,7 +20,7 @@ function familyFor(place){
   return 'town';
 }
 const palettes={
-  salt:{cover:'#b1b68c',road:'#e2cb9e',border:'#ac9772',verge:'#e5d8b7',mark:'#a89472',far:0x93b6a5},
+  salt:{cover:'#b1a880',road:'#d6ba94',border:'#aa856d',verge:'#ddc8aa',mark:'#a89472',far:0x93b6a5},
   water:{cover:'#93ac85',road:'#ceb78c',border:'#898b72',verge:'#e6d6aa',mark:'#9b896e',far:0x90bba8},
   hill:{cover:'#a9b47d',road:'#d8bf97',border:'#a69b77',verge:'#dfcca0',mark:'#aa9575',far:0xa4c29c},
   farm:{cover:'#abbb85',road:'#e3c99d',border:'#ab9874',verge:'#e5d2a7',mark:'#aa9675',far:0xb0bea0},
@@ -60,11 +60,28 @@ function drawGround(root,type,index,place){
     c.fillStyle=col;c.fillRect(x,z,w,d);
     c.fillStyle='rgba(243,225,176,.24)';
     for(let r=0;r<17;r++)c.fillRect(x+.15+rand()*(w-.9),z+.13+rand()*(d-.4),.20+rand()*.47,.045);
+    if(type==='salt'){
+      // Sky reflection graduates from cool brine to sunset at the western dike.
+      const reflection=c.createLinearGradient(x,z,x+w*.8,z+d);
+      reflection.addColorStop(0,'#658a943e');reflection.addColorStop(.55,'#d3c8c111');reflection.addColorStop(1,'#ffdaa078');
+      c.fillStyle=reflection;c.fillRect(x,z,w,d);
+      for(let i=0;i<26;i++){
+        c.fillStyle=i%3?'#ffe6bd79':'#708e9c5c';
+        c.fillRect(x+.09+rand()*(w-.83),z+.09+rand()*(d-.22),.09+rand()*.59,.019+rand()*.031);
+      }
+      c.strokeStyle='#8f73666b';c.lineWidth=.035;
+      for(let dx=.2;dx<w;dx+=.53)stroke([[x+dx,z-.16],[x+dx+.05,z-.02]],.033,'#86766e88');
+    }
   }
   if(type==='salt'||type==='water'){
     c.fillStyle='#6aa7a5';c.fillRect(-46,-46,92,28);
     for(let i=0;i<500;i++){c.fillStyle=i%3?'#90c4b8':'#73aeae';c.fillRect(rand()*92-46,-46+rand()*27,.4+rand()*1.8,.07);}
-    const brine=type==='salt'?['#86b8af','#b6c9ad','#9fc5bd','#d2c5ad','#a5bcaa']:['#83b4a2','#8bb6a5','#71a69e','#92b6a1'];
+    const brine=type==='salt'?['#81abb0','#adbdc1','#95b9b4','#c7b7b0','#9ba9b9']:['#83b4a2','#8bb6a5','#71a69e','#92b6a1'];
+    if(type==='salt'){
+      for(let row=0;row<4;row++)for(let col=0;col<11;col++){
+        bed(-38+col*7.25,-35+row*4.25,6.91,3.93,brine[(row+col*2)%brine.length]);
+      }
+    }
     if(place.motif==='fan-salt'){
       for(let col=0;col<10;col++)for(let row=0;row<3;row++){
         const a=-1.22+col*.244+.013,b=a+.222,r=4+row*4.25,r2=r+3.98;
@@ -99,6 +116,18 @@ function drawGround(root,type,index,place){
       for(let j=0;j<d*13;j++){
         const t=rand(),l=(rand()-.5)*w*.88,x=a[0]+t*dx-l*dz/d,z=a[1]+t*dz+l*dx/d;
         c.fillStyle=j%3?'#6c60462d':'#fff0c55c';c.fillRect(x,z,.045+rand()*.14,.025+rand()*.055);
+      }
+    }
+  }
+  if(type==='salt'){
+    // Stray shells and rush shadow along the dikes, clear of the walking lane.
+    for(const [points,w] of roads)for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[xx,zz]=points[i],dx=xx-x,dz=zz-z,d=Math.hypot(dx,dz);
+      for(let j=0;j<d*3.8;j++){
+        const t=rand(),side=rand()<.5?-1:1,l=side*(w*.5+.37+rand()*.65);
+        const px=x+dx*t-dz*l/d,pz=z+dz*t+dx*l/d;
+        c.fillStyle=j%4?'#99996588':'#eddbc2';
+        c.fillRect(px,pz,.035+rand()*.14,.025+rand()*.08);
       }
     }
   }
@@ -141,10 +170,14 @@ function house(k,p,x,z,w,h,wall,roof,yaw=0,awning=false){
 }
 function tree(k,p,x,z,s,fruit=false,y=0){
   const g=k.group(p,x,y,z);g.rotation.y=(x+z)*.33;
-  k.rod(g,0x876947,[0,0,0],[-.10,1.55*s,0],.14*s);
-  for(const [dx,dy,dz,r,col] of [[-.5,1.88,.17,.81,0x69895c],[.51,2.10,-.08,.96,0x82a368],[.04,2.62,-.03,.96,0x93ac6a],[-.12,2.15,.49,.61,0x79985d]]){
-    k.rock(g,col,dx*s,dy*s,dz*s,r*s,r*.83*s,r*.86*s);
+  k.rod(g,0x826346,[0,0,0],[-.10*s,1.6*s,0],.14*s);
+  for(const side of [-1,1])k.rod(g,0x896d4b,[-.07*s,.96*s,0],[side*.58*s,1.98*s,.13*s],.073*s);
+  for(const [dx,dy,dz,r,col] of [[-.5,1.85,.17,.77,0x557859],[.51,2.09,-.08,.88,0x769367],[.04,2.58,-.03,.83,0x98aa69],[-.18,2.02,.46,.58,0x65885e]]){
+    k.rock(g,col,dx*s,dy*s,dz*s,r*s,r*.77*s,r*.82*s,true);
     if(fruit&&dy<2.5)k.rock(g,0xdba34c,(dx+.19)*s,(dy-.17)*s,(dz+.69)*s,.13*s,.14*s,.12*s);
+  }
+  for(const [dx,dy,dz,r,col] of [[-.64,2.28,.36,.40,0x92a869],[.27,2.73,.44,.37,0xafbb74],[.65,2.23,.33,.33,0x8da464]]){
+    k.rock(g,col,dx*s,dy*s,dz*s,r*s,r*.69*s,r*.76*s);
   }
 }
 function boat(k,p,x,z,s,yaw){
@@ -184,8 +217,40 @@ function saltShed(k,p,x,z,s=1){
   k.rod(g,0x8b6b49,[.59,.12,.63],[1.16,1.60,.45],.045);
   k.box(g,0xc5a177,.58,.19,.64,.69,.13,.15);
 }
+function saltGathering(k,p){
+  // A pair of open bamboo baskets beside the evaporating beds. The handles,
+  // wicker rim and raised tools read as silhouettes without blocking a road sign.
+  for(const [x,z,r] of [[-5.85,-1.83,.43],[-6.55,-1.97,.33]]){
+    const g=k.group(p,x,.13,z),wicker=0xb18350;
+    k.taper(g,0xbd935d,0,.24,0,r,.44,r*.83);
+    k.oval(g,0x705a49,0,.461,0,r*.83,.017,r*.68);
+    for(let n=0;n<13;n++){
+      const a=n*Math.PI*2/13,c=Math.cos(a),s=Math.sin(a);
+      k.rod(g,n%3?wicker:0xd6b17b,[r*.85*c,.06,r*.71*s],[r*.82*c,.45,r*.68*s],.011);
+    }
+    for(const h of [.20,.33,.46]){
+      const rim=k.hoop(g,0xd3ad76,0,h,0,r*.88,r*.71,r*.40);
+      rim.rotation.x=Math.PI/2;
+    }
+    const handle=k.hoop(g,wicker,0,.43,0,r*.83,r*.72,r*.33);handle.rotation.y=.2;
+  }
+  for(const [x,z,h] of [[-6.8,-2.33,1.95],[-7.0,-2.13,1.63]]){
+    k.rod(p,0x9f744c,[x,.16,z],[x+.37,h,z-.08],.037);
+    k.box(p,0xb08a59,x,.19,z,.64,.11,.16);
+  }
+  // Glints and tile joints on the shallow working beds in the main landmark.
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+    const x=-2.85+col*2.24,z=-1.50+row*1.82;
+    for(let n=0;n<8;n++){
+      const dx=Math.sin(2.64*n+col)*.76,dz=Math.cos(1.51*n+row)*.61;
+      k.box(p,n%3?0xd4dad1:0xb4c3bb,x+dx,.268,z+dz,.07+.21*(1+Math.sin(n))*.5,.003,.014);
+    }
+    for(let t=0;t<5;t++)k.box(p,0x9c876c,x-.86+t*.43,.214,z+.90,.023,.010,.12);
+  }
+}
 function coastalWork(k,p,salt,place){
   if(salt){
+    if(place.id==='beimen-evening')saltGathering(k,p);
     for(const [x,z,s] of [[-3.4,-5.5,1.04],[2.6,-7.6,.85],[-6.8,-9.9,1.27],[.2,-12.2,1.33],[5.1,-11.6,.93],[-11.5,-15.7,.84]])saltPile(k,p,x,z,s);
     saltShed(k,p,5.9,-6.6,1.04);saltShed(k,p,-8.2,-12.9,.89);
     if(place.motif==='fan-salt'){
@@ -206,7 +271,7 @@ function coastalWork(k,p,salt,place){
     for(const [x,z] of [[-4.1,-5.3],[4.8,-4.4],[5,-9],[-1.2,-11.6],[-9.1,-12.5],[-14,-7.3]])rushes(k,p,x,z,1.6);
     rail(k,p,-4.1,-4.4,-1.60,-5.45);boat(k,p,4.9,-6.1,1.13,-.27);
   }
-  for(const [x,z,s,yaw] of [[-5.2,-22,1.12,.17],[5,-26,1.19,-.39],[-16,-28,.83,.1]])boat(k,p,x,z,s,yaw);
+  if(!salt)for(const [x,z,s,yaw] of [[-5.2,-22,1.12,.17],[5,-26,1.19,-.39],[-16,-28,.83,.1]])boat(k,p,x,z,s,yaw);
   for(const [x,z] of [[-4.30,1.10],[5.2,1.64],[-5.1,7.2],[6.15,6.68],[-.88,8.3],[8.16,-1.8],[-6.1,-3.75],[-3.8,-11.1]])rushes(k,p,x,z,1.06);
   k.box(p,0x71a9a7,0,-.06,-83,260,.24,80);
   for(let j=0;j<13;j++){
@@ -217,18 +282,31 @@ function coastalWork(k,p,salt,place){
     k.rock(p,0xa2ac89,x,.17,z,2.9,.68,1.79);
     house(k,p,x,z,2.16*s,1.32*s,0xd8bb96,0x8b7564,.01);
   }
-  for(let i=0;i<6;i++){
-    const x=7.5+i*1.7;
-    k.post(p,0x827961,x,.65,-29.7,.13,1.15);k.post(p,0x827961,x,.65,-28.35,.13,1.15);
+  if(salt){
+    for(const [x,z] of [[-13.5,-20.6],[-9.1,-23.4],[6.2,-21.1],[9.1,-19.9]]){
+      saltPile(k,p,x,z,.92);
+      rushes(k,p,x+1.03,z+.68,.90);
+    }
+  }else{
+    for(let i=0;i<6;i++){
+      const x=7.5+i*1.7;
+      k.post(p,0x827961,x,.65,-29.7,.13,1.15);k.post(p,0x827961,x,.65,-28.35,.13,1.15);
+    }
+    k.box(p,0xab9e80,11.8,1.20,-29,9.41,.17,1.77);
   }
-  k.box(p,0xab9e80,11.8,1.20,-29,9.41,.17,1.77);
   // Foreground timber passing place and fishing quay, visible between the forked roads.
   for(let i=0;i<8;i++)k.box(p,i%3?0xccaa79:0xd8b98b,-.65+i*.43,.16,8.53,.41,.13,1.18);
   rail(k,p,-.78,9.02,2.48,9.02,3);
   for(const x of [-1.4,-.8]){k.post(p,0xa98052,x,.32,8.20,.29,.42);k.post(p,0xd7bb87,x,.535,8.20,.31,.061);}
   const pool=k.group(p,1.06,.108,12.26);
-  k.rock(pool,0xa2ad88,0,.013,0,3.45,.059,1.58,true);
-  k.rock(pool,0x89b3a6,0,.059,.08,2.94,.039,1.19,true);
+  if(salt){
+    k.box(pool,0xad977d,0,.025,0,6.53,.12,2.58);
+    for(let i=0;i<2;i++)k.box(pool,i?0x96b8b2:0xb0bebc,-1.60+i*3.20,.089,0,3.00,.026,2.29);
+    for(let n=0;n<18;n++)k.box(pool,0xc4aa8d,-3.04+n*.36,.095,1.24,.32,.063,.094);
+  }else{
+    k.rock(pool,0xa2ad88,0,.013,0,3.45,.059,1.58,true);
+    k.rock(pool,0x89b3a6,0,.059,.08,2.94,.039,1.19,true);
+  }
   for(const [dx,dz] of [[-1.45,-.23],[-.87,.37],[.37,-.13],[1.07,.20]])k.box(pool,0xc1cfb7,dx,.103,dz,.47,.01,.042);
   rushes(k,p,-1.83,11.86,.88);rushes(k,p,3.62,12.62,.75);
   tree(k,p,-10.50,-.4,1.34);tree(k,p,11.9,-3.7,1.03);
@@ -281,6 +359,19 @@ function town(k,p,index){
     k.post(p,0x51756e,x,1.56,1.27,.083,3.01);
     k.rod(p,0x51756e,[x,3.01,1.27],[x+.47,3.15,1.27],.055);
     k.box(p,0xdfc89e,x+.55,3.10,1.27,.32,.15,.28);
+  }
+  // Typical potted frontage plants stay behind the shop's front edge, on
+  // opposite sides of the street instead of on the publicly walkable crossings.
+  for(const [x,z,s] of [[-7.85,-4.85,.93],[5.88,-5.34,.70],[10.18,-3.7,.85]]){
+    const pot=k.group(p,x,.11,z);pot.scale.setScalar(s);
+    k.taper(pot,0xac755b,0,.23,0,.32,.43,.29);
+    k.oval(pot,0x736346,0,.45,0,.29,.035,.26);
+    for(let i=0;i<8;i++){
+      const a=i*2.4,dx=Math.cos(a),dz=Math.sin(a),h=.73+(i%3)*.14;
+      k.rod(pot,0x66835d,[0,.43,0],[dx*.21,h,dz*.17],.018);
+      const leaf=k.rock(pot,i%3?0x789667:0x9baa69,dx*.26,h,dz*.22,.13,.24,.10,true);
+      leaf.rotation.z=-dx*.55;
+    }
   }
   const g=k.group(p,1.8,.10,8.55);g.rotation.y=.17;
   for(const x of [-.56,.56])k.box(g,0x566d64,x,.29,0,.10,.53,.52);

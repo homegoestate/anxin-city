@@ -7,6 +7,8 @@ import { eventStatus, taiwanDate } from './seasons-state.js';
 import { neighborsFor } from './street-neighbors.js?v=29.0.0';
 import { projectLabels, wireMapLabels } from './map-labels.js?v=29.0.0';
 import { makeMarketStory, vendorCall } from './market-story.js?v=31.0.0';
+import { districtPopulation, populationMeta } from './population-data.js?v=32.0.0';
+import { sceneryArt } from './scenery-profile.js?v=32.0.0';
 
 const stopById = new Map(lifeStops.map(stop => [stop.id, stop]));
 const stories = new Map([...dayStories, ...districtWalks].map(story => [story.id, story]));
@@ -116,8 +118,13 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   dialog.setAttribute('aria-labelledby', 'lt-title');
   dialog.dataset.render = 'loading';
   dialog.innerHTML = `<div class="lt-shell">
-    <header class="lt-bar"><div class="lt-identity"><span class="lt-seal" aria-hidden="true">安</span><div><small>宏國地政 × 易丞地政 · 台南生活散步</small><h1 id="lt-title" tabindex="-1"><a class="lt-welcome-link" href="./?start=welcome" aria-label="不動產安心城，回到散步首頁">不動產安心城</a></h1></div></div>
-    <nav class="lt-header-actions" aria-label="安心城導覽"><a class="lt-atlas-entry" data-life-atlas-home data-city-chapter="atlas" href="./atlas/" aria-label="開啟台南 37 區生活圖鑑">生活圖鑑</a><button type="button" class="lt-exit" data-life-activities aria-haspopup="dialog">故事與任務 ${icon('book')}</button></nav></header>
+    <header class="lt-bar"><div class="lt-identity"><span class="lt-seal" aria-hidden="true">安</span><div><small>宏國地政 × 易丞地政<span class="lt-brand-tail"> · 台南生活散步</span></small><h1 id="lt-title" tabindex="-1"><a class="lt-welcome-link" href="./?start=welcome" aria-label="不動產安心城，回到散步首頁">不動產安心城</a></h1></div></div>
+    <nav class="lt-header-actions" aria-label="安心城導覽">
+      <button type="button" class="lt-population" data-pop-open aria-haspopup="dialog"><span data-pop-label>全市戶籍人口</span><strong data-pop-count></strong></button>
+      <a class="lt-atlas-entry" data-life-atlas-home data-city-chapter="atlas" href="./atlas/" aria-label="開啟台南 37 區生活圖鑑">生活圖鑑</a>
+      <button type="button" class="lt-assess" data-buyer-open aria-haspopup="dialog">買房評估<span aria-hidden="true"> ↗</span></button>
+      <button type="button" class="lt-exit" data-life-activities aria-haspopup="dialog" aria-label="故事與任務">故事<span class="lt-and">與</span>任務</button>
+    </nav></header>
     <main class="lt-main"><section class="lt-stage" aria-label="台南 37 區的街坊場景"><canvas class="lt-canvas" aria-hidden="true"></canvas><div class="lt-labels"></div>
       <div class="lt-static" hidden role="img" aria-label="街區散步插畫"><canvas class="lt-map-art" hidden></canvas></div>
       <div class="lt-map-tools"><button type="button" data-life-districts aria-haspopup="dialog">${icon('pin')} 37 區選單</button><button type="button" data-life-overview>${icon('map')} 全市全景</button>
@@ -302,6 +309,16 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   function motionChange() { paused = motionQuery.matches; updatePause(); }
   motionQuery.addEventListener('change', motionChange);
   function updateButtons() {
+    const districtId = stopById.get(selected)?.districtId || '';
+    const record = districtPopulation(districtId);
+    const populationButton = dialog.querySelector('[data-pop-open]');
+    const label = record ? record.name.replace(/區$/, '') + '人口' : '全市人口';
+    const countText = (record?.population ?? populationMeta.total).toLocaleString('zh-TW');
+    populationButton.dataset.district = districtId;
+    dialog.querySelector('[data-buyer-open]').dataset.district = districtId;
+    populationButton.querySelector('[data-pop-label]').textContent = label + ' ▾';
+    populationButton.querySelector('[data-pop-count]').textContent = countText + ' 人';
+    populationButton.setAttribute('aria-label', `${label}，${populationMeta.periodLabel}戶籍人口 ${countText} 人。開啟台南 37 區人口比較`);
     for (const button of dialog.querySelectorAll('[data-life-stop]')) {
       button.setAttribute('aria-pressed', String(button.dataset.lifeStop === selected));
       button.dataset.collected = String(heldStamps.has(button.dataset.lifeStop));
@@ -318,6 +335,13 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
     artCanvas.hidden = true;
     backdrop.setAttribute('aria-label', stop ? `${stop.name} · ${stop.title}散步插圖` : '台南 37 區地圖');
     if (!stop) { backdrop.style.backgroundImage = 'url("./atlas/overview.svg")'; return; }
+    const poster = new Image();
+    poster.onload = () => {
+      if (disposed || !textMode || selected !== stop.id) return;
+      artCanvas.hidden = true;
+      backdrop.style.backgroundImage = `url("${poster.src}")`;
+    };
+    poster.src = sceneryArt(stop);
     if (featuredIds.has(stop.id)) {
       const day = stop.id.split('-').pop();
       backdrop.style.backgroundImage = `url("./first-day/daylife-${day}.webp")`;
@@ -630,7 +654,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   dialog.querySelector('#lt-title').focus({preventScroll:true});
   if (selected && resumePanel === selected && marketStory.phase() !== 'idle') marketStory.handle('resume');
   try {
-    const {createLifeWorld} = await import('./life-world.js?v=31.0.0');
+    const {createLifeWorld} = await import('./life-world.js?v=32.0.0');
     if (disposed) return;
     const initialStreet = dialog.dataset.view === 'street' ? selected : null;
     const created = await createLifeWorld({canvas,initialStreet,onChoose:id => street(id,true),onExit:id => travelTo(id),onMarketVendor:key => marketStory.openVendor(key),onResident:(id,key) => {

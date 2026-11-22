@@ -4,6 +4,7 @@ import { createEnhancements } from './enhancements.js?v=27.0.0';
 import { connectActivities } from './city-activities.js?v=31.0.0';
 import { lazyFeature } from './lazy-feature.js?v=13.0.0';
 import { createCityGuide } from './city-guide.js?v=25.0.0';
+import { lifeStops } from './district-tour-data.js?v=27.0.0';
 let enhancements, experienceUI, cityGuide;
 let quality='auto', exploreMode='homes';
 try { const saved=localStorage.getItem('anxin-city-quality-v13');if(['auto','high','standard','economy'].includes(saved))quality=saved; } catch {}
@@ -129,7 +130,7 @@ async function showLifeTour(id, trigger, options = {}) {
   if (tourOpening) return;
   tourOpening = true;
   try {
-    const { openLifeTour } = await import('./life-tour.js?v=31.0.0');
+    const { openLifeTour } = await import('./life-tour.js?v=32.0.0');
     await openLifeTour(id, trigger, options);
   } catch (error) {
     console.error('台南街區載入失敗', error);
@@ -140,6 +141,37 @@ async function showLifeTour(id, trigger, options = {}) {
   }
 }
 const lifeEntry = $('#open-life-tour');
+const stopForDistrict = districtId => lifeStops.find(stop => stop.districtId === districtId);
+const streetTrigger = selector => document.querySelector('#life-tour[open] ' + selector) || lifeEntry;
+async function showDistrictGuide(kind, districtId, trigger) {
+  try {
+    if (kind === 'population') {
+      const {openPopulation} = await import('./population.js?v=32.0.0');
+      openPopulation({
+        districtId, trigger,
+        onVisit: id => {
+          const stop = stopForDistrict(id);
+          if (stop) showLifeTour(stop.id, lifeEntry, {arriveStreet:true});
+        },
+        onAssess: id => showDistrictGuide('assess', id, streetTrigger('[data-buyer-open]'))
+      });
+    } else {
+      const {openBuyerGuide} = await import('./buyer-guide.js?v=32.0.0');
+      openBuyerGuide({
+        districtId, trigger,
+        onWalk: stopId => showLifeTour(stopId, lifeEntry, {arriveStreet:Boolean(stopId), overview:!stopId}),
+        onMission: id => enhancements.showPersona(id)
+      });
+    }
+  } catch (error) {
+    console.error('生活圈導覽載入失敗', error);
+    toast('這次載入沒有完成，請再點一次。');
+  }
+}
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-pop-open],[data-buyer-open]');
+  if (trigger) showDistrictGuide(trigger.hasAttribute('data-pop-open') ? 'population' : 'assess', trigger.dataset.district, trigger);
+});
 async function openSeasonGuide(trigger, period, area) {
   try {
     const {openAlmanac} = await import('./city-almanac.js?v=28.0.0');
@@ -158,6 +190,7 @@ window.addEventListener('life-tour-stop', event => {
   const url = new URL(location.href);
   url.hash = '';
   url.searchParams.delete('view');
+  url.searchParams.delete('district');
   if (event.detail?.id && document.querySelector('#life-tour')?.dataset.view === 'street') url.searchParams.set('arrive','street');
   else url.searchParams.delete('arrive');
   if (event.detail?.id) {
@@ -188,6 +221,12 @@ window.addEventListener('life-tour-close', () => {
 });
 // Both historical city entrances now share this world, including when a LINE link opens a mission.
 async function enterCity(){
+  if (entry === 'assess' || entry === 'population') {
+    const stop = stopForDistrict(entryParams.get('district'));
+    await showLifeTour(stop?.id, lifeEntry, {overview:!stop, arriveStreet:Boolean(stop)});
+    await showDistrictGuide(entry, stop?.districtId, streetTrigger(entry === 'assess' ? '[data-buyer-open]' : '[data-pop-open]'));
+    return;
+  }
   if (entry==='budget') {
     await showLifeTour('anping-afternoon',lifeEntry,{arriveStreet:true});
     await showMarketBudget(document.querySelector('#life-tour [data-life-activities]') || lifeEntry);
