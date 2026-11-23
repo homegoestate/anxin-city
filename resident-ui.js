@@ -1,4 +1,6 @@
-import {residents,residentEvents,residentEventSources,residentReviewedAt,eventStatus,taipeiDay} from './resident-data.js?v=10.0.0';
+import {residents,residentEvents,residentEventSources} from './resident-data.js?v=10.0.0';
+import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.1.0';
+import {eventStatus,taiwanDate} from './seasons-state.js';
 import {createConversation,chooseReply,currentNode} from './resident-state.js?v=8.0.0';
 import {readingButtonHtml} from './service-hub.js?v=11.0.0';
 
@@ -6,11 +8,24 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const groups=[['all','都來聊聊'],['daily','日常生活'],['culture','地方文化'],['family','親子時光'],['nature','自然出遊']];
 const calendarUrl='https://www.twtainan.net/zh-tw/event/touristcalendar/';
 const residentById=new Map(residents.map(resident=>[resident.id,resident]));
-const sources=Array.isArray(residentEventSources)?residentEventSources:Object.entries(residentEventSources||{}).map(([id,source])=>({id,...source}));
-const sourceById=new Map(sources.map(source=>[source.id,source]));
 const safeUrl=value=>{try{const url=new URL(String(value));return /^https?:$/.test(url.protocol)?url.href:'';}catch{return '';}};
 const safeColor=value=>/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(String(value))?value:'#68806b';
 const dateText=value=>String(value??'').replaceAll('-',' / ');
+const statusLabels = {
+ ongoing: {key:'current', label:'公告期間'},
+ upcoming: {key:'upcoming', label:'即將開始'},
+ ended: {key:'past', label:'已結束'},
+};
+const sharedEvents = tainanEvents.map(event => ({
+ id:event.id, title:event.title, district:event.venue,
+ startDate:event.startDate, endDate:event.endDate, dateLabel:event.dateLabel,
+ summary:event.description, note:event.caution, url:event.source.url,
+ sources:[{...event.source, reviewedAt:event.reviewedAt}],
+}));
+const sharedIds = new Set(sharedEvents.map(event => event.id));
+const eventList = [...sharedEvents, ...residentEvents.filter(event => !sharedIds.has(event.id)).map(event => ({
+ ...event, sources:event.sourceIds.map(id => residentEventSources[id]).filter(Boolean),
+}))];
 
 // Original, locally drawn portraits. The people are fictional, not photographs.
 function portrait(resident,small=false){
@@ -112,16 +127,22 @@ export function createResidentChat({onExplore,onMission,onFeedback,toast}={}){
   return `<li>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(source.title||source.name||'官方資料')} ↗</a>`:`<span>${esc(source.title||source.name||'官方資料')}</span>`}${source.publishedAt?`<small>公告：${esc(source.publishedAt)}</small>`:''}${source.reviewedAt?`<small>查核：${esc(source.reviewedAt)}</small>`:''}</li>`;
  }
  function eventCardHtml(event,status){
-  const url=safeUrl(event.url),eventSources=[...new Set(event.sourceIds||[])].map(id=>sourceById.get(id)).filter(Boolean);
-  const statusKey=['current','upcoming','past'].includes(status.key)?status.key:'past';
-  return `<article class="rc-event-card" data-resident-event="${esc(event.id)}"><div class="rc-event-top"><span>${esc(event.district)}</span><span class="rc-event-status is-${statusKey}">${esc(status.label)}</span></div><h4>${esc(event.title)}</h4><p class="rc-event-dates"><time datetime="${esc(event.startDate)}">${esc(dateText(event.startDate))}</time><span>至</span><time datetime="${esc(event.endDate)}">${esc(dateText(event.endDate))}</time></p><p>${esc(event.summary)}</p>${event.note?`<p class="rc-event-note">${esc(event.note)}</p>`:''}${url?`<a class="rc-event-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">查看官方公告 <span aria-hidden="true">↗</span></a>`:''}<details class="rc-event-sources"><summary>官方來源與查核日期</summary><p>查核：${esc(residentReviewedAt)}</p>${eventSources.length?`<ul>${eventSources.map(sourceLinkHtml).join('')}</ul>`:url?`<ul><li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">活動官方公告 ↗</a></li></ul>`:'<p>來源尚待補齊，請至台南旅遊網確認。</p>'}</details></article>`;
+  const url=safeUrl(event.url);
+  const dates=event.dateLabel ? esc(event.dateLabel) : `<time datetime="${esc(event.startDate)}">${esc(dateText(event.startDate))}</time><span>至</span><time datetime="${esc(event.endDate)}">${esc(dateText(event.endDate))}</time>`;
+  return `<article class="rc-event-card" data-resident-event="${esc(event.id)}">
+   <div class="rc-event-top"><span>${esc(event.district)}</span><span class="rc-event-status is-${status.key}">${esc(status.label)}</span></div>
+   <h4>${esc(event.title)}</h4><p class="rc-event-dates">${dates}</p><p>${esc(event.summary)}</p>
+   ${event.note?`<p class="rc-event-note">${esc(event.note)}</p>`:''}
+   ${url?`<a class="rc-event-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">查看官方公告 <span aria-hidden="true">↗</span></a>`:''}
+   <details class="rc-event-sources"><summary>官方來源與查核日期</summary><ul>${event.sources.map(sourceLinkHtml).join('')}</ul></details>
+  </article>`;
  }
  function eventsHtml(){
-  const now=new Date();currentDay=taipeiDay(now);
-  const items=residentEvents.map(event=>({event,status:eventStatus(event,now)}));
+  currentDay=taiwanDate();
+  const items=eventList.map(event=>({event,status:statusLabels[eventStatus(event,currentDay)]})).filter(row=>row.status);
   const active=items.filter(({status})=>status.key==='current'||status.key==='upcoming').sort((a,b)=>(a.status.key==='current'?0:1)-(b.status.key==='current'?0:1)||a.event.startDate.localeCompare(b.event.startDate));
   const past=items.filter(({status})=>status.key==='past').sort((a,b)=>b.event.endDate.localeCompare(a.event.endDate));
-  return `<section class="rc-events"><div class="rc-events-heading"><span class="rc-eyebrow">把聊天，變成一次出門</span><h3 id="resident-events-title" tabindex="-1">這幾天，有什麼好走走？</h3><p>先看看公告，再決定哪天出發。</p></div><div class="rc-event-notice"><p>依公告日期判斷，場次、報名與異動請確認官方。</p><p>台灣日期：${esc(currentDay)} · 資料查核：${esc(residentReviewedAt)}</p></div>${active.length?`<div class="rc-event-grid">${active.map(({event,status})=>eventCardHtml(event,status)).join('')}</div>`:`<div class="rc-events-empty"><span aria-hidden="true">☀</span><h4>這一頁的活動，已經告一段落。</h4><p>目前整理的公告裡，沒有尚未結束的活動。<br>新的散步靈感，可以從官方行事曆找起。</p><a href="${calendarUrl}" target="_blank" rel="noopener noreferrer">查看台南官方活動行事曆 ↗</a></div>`}${past.length?`<details class="rc-past-events"><summary>已結束的活動 · ${past.length} 則</summary><p>留下作為地方故事；以下日期已結束。</p><div class="rc-event-grid">${past.map(({event,status})=>eventCardHtml(event,status)).join('')}</div></details>`:''}${active.length?`<p class="rc-calendar-more"><a href="${calendarUrl}" target="_blank" rel="noopener noreferrer">更多日期，查看台南官方活動行事曆 ↗</a></p>`:''}</section>`;
+  return `<section class="rc-events"><div class="rc-events-heading"><span class="rc-eyebrow">把聊天，變成一次出門</span><h3 id="resident-events-title" tabindex="-1">這幾天，有什麼好走走？</h3><p>先看看公告，再決定哪天出發。</p></div><div class="rc-event-notice"><p>依公告日期判斷，場次、報名與異動請確認官方。</p><p>台灣日期：${esc(currentDay)} · 公告整理至 ${esc(tainanEventsReviewedAt)}</p></div>${active.length?`<div class="rc-event-grid">${active.map(({event,status})=>eventCardHtml(event,status)).join('')}</div>`:`<div class="rc-events-empty"><span aria-hidden="true">☀</span><h4>這一頁的活動，已經告一段落。</h4><p>目前整理的公告裡，沒有尚未結束的活動。<br>新的散步靈感，可以從官方行事曆找起。</p><a href="${calendarUrl}" target="_blank" rel="noopener noreferrer">查看台南官方活動行事曆 ↗</a></div>`}${past.length?`<details class="rc-past-events"><summary>已結束的活動 · ${past.length} 則</summary><p>留下作為地方故事；以下日期已結束。</p><div class="rc-event-grid">${past.map(({event,status})=>eventCardHtml(event,status)).join('')}</div></details>`:' '}${active.length?`<p class="rc-calendar-more"><a href="${calendarUrl}" target="_blank" rel="noopener noreferrer">更多日期，查看台南官方活動行事曆 ↗</a></p>`:''}</section>`;
  }
  function render({keepScroll=false}={}){
   const oldScroll=dialog.querySelector('.rc-content')?.scrollTop||0;
@@ -142,7 +163,7 @@ export function createResidentChat({onExplore,onMission,onFeedback,toast}={}){
   });
  }
  function refreshDate(){
-  if(!dialog.open||view!=='events'||currentDay===taipeiDay())return;
+  if(!dialog.open||view!=='events'||currentDay===taiwanDate())return;
   const active=document.activeElement;
   // Date rollover should not interrupt a reader who is using a source link.
   const focusWasContent=dialog.querySelector('.rc-content')?.contains(active);

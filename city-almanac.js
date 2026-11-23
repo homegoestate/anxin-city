@@ -1,6 +1,6 @@
 import {tainanDistricts,tainanSeasons,tainanSources} from './tainan-data.js';
 import {tainanAtlas,tainanAtlasSources} from './tainan-atlas.js';
-import {tainanEvents} from './tainan-events.js?v=28.0.0';
+import {tainanEvents} from './tainan-events.js?v=32.1.0';
 import {eventInMonth,eventStatus,taiwanDate} from './seasons-state.js';
 import {lifeStops} from './life-places.js';
 import {districtWalks} from './district-stories.js';

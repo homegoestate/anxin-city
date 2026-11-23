@@ -1,6 +1,5 @@
-// Official-source snapshot reviewed manually on 2026-10-25; not an automatic news feed.
-// Research source: ../research/tainan-updates-20261025.json
-export const tainanUpdatesReviewedAt = "2026-10-25";
+// Most recent manual review. Each record retains its own review date and sources.
+export const tainanUpdatesReviewedAt = "2026-11-23";
 export const tainanUpdates = [
   {
     "id": "tainan-rail-underground",
@@ -107,13 +106,13 @@ export const tainanUpdates = [
     "districtNames": [
       "歸仁區"
     ],
-    "status": "施工中",
-    "statusDetail": "已於2025/12/18動土；市府2026/7更新仍列籌建與預估啟用期程，尚未開院。",
-    "summary": "沙崙醫療建設持續推進；現階段急診、兒科與日常就醫，仍需核對既有醫院及交通。",
+    "status": "已取得建造執照",
+    "statusDetail": "沙崙醫院於2025/12/18舉行動土典禮，2026/10/15取得建造執照。",
+    "summary": "沙崙醫院仍在籌建。現在到歸仁看屋，可先確認住家到現有急診、兒科及常用門診的交通時間。",
     "lifeQuestion": "現在入住時，夜間急診、常用專科與長輩回診實際要去哪裡，平日與夜間各需多久？",
-    "publishedAt": "2025-12-18",
+    "publishedAt": "2026-11-10",
     "effectiveAt": null,
-    "reviewedAt": "2026-10-25",
+    "reviewedAt": "2026-11-23",
     "sources": [
       {
         "title": "臺南市衛生局｜沙崙醫院動土",
@@ -121,12 +120,17 @@ export const tainanUpdates = [
         "date": "2025-12-18"
       },
       {
-        "title": "臺南市政府｜沙崙醫院計畫（2026/7/10內容更新）",
+        "title": "國立成功大學｜沙崙醫院工程記事",
+        "url": "https://sh.hosp.ncku.edu.tw/p/412-1018-30662.php?Lang=zh-tw",
+        "date": "2026-10-15"
+      },
+      {
+        "title": "臺南市政府｜沙崙醫院籌設進度與預估啟用時間",
         "url": "https://people.tainan.gov.tw/cp.aspx?n=34729",
-        "date": "2026-07-10"
+        "date": "2026-11-10"
       }
     ],
-    "caution": "官方2026/7資料預估2032年4月啟用，屬規劃目標；動土不代表已可就醫，科別與開院時間仍待公告。"
+    "caution": "市府2026/11/10公布的計畫預估2032年4月啟用。實際開院日期與門診服務請以院方公告為準。"
   },
   {
     "id": "rent-subsidy-2026",

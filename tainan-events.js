@@ -2,9 +2,27 @@
 // 新增時須有當年度確定日期；已結束紀錄保留，由臺灣日期篩選狀態。
 // 日期範圍不保證每天有節目或開館；請一起呈現 dateLabel 與 caution。
 // 研究證據：work/seasons-v12/research/events.md；work/weekly-20261102；work/weekly-20261109；work/weekly-20261116。
-export const tainanEventsReviewedAt = '2026-11-19';
+export const tainanEventsReviewedAt = '2026-11-23';
 
 export const tainanEvents = [
+  {
+    id: 'tainan-christmas-lights-2026',
+    title: '2026 台南聖誕燈節',
+    startDate: '2026-11-27',
+    endDate: '2027-01-03',
+    dateLabel: '2026/11/27–2027/1/3，每晚 17:30–22:30 亮燈',
+    venue: '中西區運河河樂展區、新營文化中心與綠川廊道',
+    districtIds: ['west-central', 'xinying'],
+    category: 'festival',
+    description: '想沿著水岸看聖誕樹，可以選中西區的河樂廣場，也可以到新營，從文化中心沿綠川廊道散步。兩處主題燈區從十一月底一路亮到元旦連假。',
+    caution: '點燈晚會分兩場。12/6 中西區河樂展區 18:30–20:30，12/12 新營文化中心廣場 17:30–19:30。想逛市集或聽報佳音，請依官方場次安排行程。',
+    source: {
+      title: '臺南市政府觀光旅遊局｜2026 台南聖誕燈節燈區及活動場次',
+      url: 'https://www.twtainan.net/zh-tw/event/activitydetail/7632/',
+      publishedAt: '2026-11-20'
+    },
+    reviewedAt: '2026-11-23'
+  },
   {
     id:'xigang-sesame-2026',title:'2026 臺南胡麻季・西港場',
     startDate:'2026-12-05',endDate:'2026-12-06',dateLabel:'2026/12/5、12/6',

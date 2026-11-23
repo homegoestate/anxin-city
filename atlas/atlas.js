@@ -1,7 +1,7 @@
 import { tainanDistricts, tainanRegions, tainanSources } from '../tainan-data.js';
 import { tainanAtlas, tainanAtlasSources } from '../tainan-atlas.js';
-import { tainanUpdates } from '../tainan-updates.js';
-import { tainanEvents } from '../tainan-events.js';
+import { tainanUpdates } from '../tainan-updates.js?v=32.1.0';
+import { tainanEvents } from '../tainan-events.js?v=32.1.0';
 import { filterSeasonEntries } from '../seasons-state.js';
 import { culturePlaces, cultureSources } from '../culture-data.js';
 import { dayStories } from '../first-day/daylife-data.js';
