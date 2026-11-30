@@ -1,5 +1,5 @@
 // Most recent manual review. Each record retains its own review date and sources.
-export const tainanUpdatesReviewedAt = "2026-11-23";
+export const tainanUpdatesReviewedAt = "2026-11-30";
 export const tainanUpdates = [
   {
     "id": "tainan-rail-underground",
@@ -45,14 +45,19 @@ export const tainanUpdates = [
       "東區",
       "仁德區"
     ],
-    "status": "已核定待建",
-    "statusDetail": "綜合規劃已核定；2026/8/18公告統包招標，官方進度頁仍列設計階段，尚未通車。",
+    "status": "統包工程重新招標",
+    "statusDetail": "前次流標後，市府於 2026/11/24 重新公告招標，投標期限為 2027/1/4。新標案規劃先施作 5.1 公里、6 座車站及 1 座機廠。另有 3.4 公里、4 座車站列為後續擴充，待經費到位才啟動。",
     "summary": "規劃串聯大橋、平實、文化中心及仁德等節點；目前通勤仍須以現有公車、臺鐵與道路條件評估。",
     "lifeQuestion": "看屋點與規劃站址間的步行路線、現有接駁及未來高架視線，是否已實地確認？",
-    "publishedAt": "2026-08-18",
+    "publishedAt": "2026-11-24",
     "effectiveAt": null,
-    "reviewedAt": "2026-10-25",
+    "reviewedAt": "2026-11-30",
     "sources": [
+      {
+        "title": "臺南市交通局｜重新招標的範圍、後續擴充及投標期限",
+        "url": "https://www.tainan.gov.tw/News_Content.aspx?n=13370&s=8848378",
+        "date": "2026-11-24"
+      },
       {
         "title": "臺南市捷運工程處｜第一期藍線統包工程正式公告招標",
         "url": "https://traffic.tainan.gov.tw/RTO/Announcement/bulletin?PageType=1&id=efd11295-ef6a-4570-bc0a-5ff88da42909",

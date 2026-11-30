@@ -2,9 +2,73 @@
 // 新增時須有當年度確定日期；已結束紀錄保留，由臺灣日期篩選狀態。
 // 日期範圍不保證每天有節目或開館；請一起呈現 dateLabel 與 caution。
 // 研究證據：work/seasons-v12/research/events.md；work/weekly-20261102；work/weekly-20261109；work/weekly-20261116。
-export const tainanEventsReviewedAt = '2026-11-23';
+export const tainanEventsReviewedAt = '2026-11-30';
+
+const guanzilingLightsNotice = {
+  title: '臺南市政府觀光旅遊局｜溫泉美食節落幕與部分燈飾續展公告',
+  url: 'https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8848419',
+  publishedAt: '2026-11-24',
+  reviewedAt: '2026-11-30'
+};
 
 export const tainanEvents = [
+  {
+    id: 'xinying-minzhi-christmas-2026',
+    title: '幸福臺南耶誕點燈・新營民治市民廣場',
+    startDate: '2026-12-05',
+    endDate: '2026-12-05',
+    dateLabel: '2026/12/5（六）14:00 開始',
+    venue: '新營區民治市民廣場',
+    districtIds: ['xinying'],
+    category: 'festival',
+    description: '沿著拐杖糖拱門走到「糖果嘉年華」耶誕樹，廣場上有在地團體演出、耶誕市集和親子手作。',
+    caution: '14:00 是整場活動的開始時間。若想參加摸彩，現場 16:30 起發券，發完為止。',
+    source: {
+      title: '臺南市政府秘書處｜12/5 民治市民廣場耶誕點燈活動',
+      url: 'https://www.tainan.gov.tw/News_Content.aspx?n=13370&s=8849103&sms=9748',
+      publishedAt: '2026-11-29'
+    },
+    reviewedAt: '2026-11-30'
+  },
+  {
+    id: 'longqi-light-festival-2027',
+    title: '2027 龍崎光節・空山祭《山息共鳴》',
+    startDate: '2026-12-19',
+    endDate: '2027-02-14',
+    dateLabel: '2026/12/19–2027/2/14，通常週四至週日開放',
+    venue: '龍崎區虎形山公園（崎頂里新市子49號）',
+    districtIds: ['longqi'],
+    category: 'art',
+    description: '跟著展覽裡的小角色「山息」走進夜裡的虎形山，在竹林與泥岩山徑間看光影作品。開車可停文衡殿，再轉乘接駁車。',
+    caution: '須依票券指定日期入場。週一至週三及除夕休展，春節 2/8–2/10 照常開放。最晚 21:00 驗票，22:00 熄燈。沿途多階梯及坡道，推車、輪椅通行不便。',
+    source: {
+      title: '臺南市政府文化局／OPENTIX｜山息共鳴場次、休展與接駁',
+      url: 'https://www.opentix.life/event/2119633545334366208',
+      publishedAt: null
+    },
+    additionalSources: [{
+      title: '交通部觀光署｜2027 龍崎光節空山祭展期與地點',
+      url: 'https://www.taiwan.net.tw/m1.aspx?lid=081787&sNo=0001019',
+      publishedAt: null,
+      reviewedAt: '2026-11-30'
+    }],
+    reviewedAt: '2026-11-30'
+  },
+  {
+    id: 'guanziling-winter-lights-2026',
+    title: '關子嶺山城夜間燈飾續展',
+    // 市府未另列續展起日；日期篩選自首次可確認續展的公告日起算。
+    startDate: '2026-11-24',
+    endDate: '2027-03-01',
+    dateLabel: '2026/11/24 市府確認部分燈飾續展至 2027/3/1',
+    venue: '白河區關子嶺嶺頂公園、大成殿、寶泉橋及周邊步道',
+    districtIds: ['baihe'],
+    category: 'art',
+    description: '傍晚到大成殿或嶺頂公園散步，還能看到溫泉美食節留下的部分燈飾。寶泉橋和附近步道也在市府公布的範圍內。',
+    caution: '美食節已於 11/22 結束。市府續展公告未列每日開關燈時間，出發前請查當日資訊。',
+    source: guanzilingLightsNotice,
+    reviewedAt: '2026-11-30'
+  },
   {
     id: 'tainan-christmas-lights-2026',
     title: '2026 台南聖誕燈節',
@@ -15,22 +79,28 @@ export const tainanEvents = [
     districtIds: ['west-central', 'xinying'],
     category: 'festival',
     description: '想沿著水岸看聖誕樹，可以選中西區的河樂廣場，也可以到新營，從文化中心沿綠川廊道散步。兩處主題燈區從十一月底一路亮到元旦連假。',
-    caution: '點燈晚會分兩場。12/6 中西區河樂展區 18:30–20:30，12/12 新營文化中心廣場 17:30–19:30。想逛市集或聽報佳音，請依官方場次安排行程。',
+    caution: '點燈晚會分兩場。12/6 中西區河樂展區 18:30–20:30，12/12 新營文化中心廣場 17:30–19:30。12/6 08:00–22:00 環河街（民生路二段至金華新路）、中正路（環河街至金華路三段）及河中街雙向封閉。',
     source: {
-      title: '臺南市政府觀光旅遊局｜2026 台南聖誕燈節燈區及活動場次',
+      title: '臺南市政府觀光旅遊局｜2026 台南聖誕燈節與河樂周邊交通管制（11/24 更新）',
       url: 'https://www.twtainan.net/zh-tw/event/activitydetail/7632/',
       publishedAt: '2026-11-20'
     },
-    reviewedAt: '2026-11-23'
+    reviewedAt: '2026-11-30'
   },
   {
     id:'xigang-sesame-2026',title:'2026 臺南胡麻季・西港場',
     startDate:'2026-12-05',endDate:'2026-12-06',dateLabel:'2026/12/5、12/6',
     venue:'西港區農會後營倉庫',districtIds:['xigang'],category:'festival',
     description:'想在西港認識胡麻，可以把十二月第一個週末留給後營。這是臺南胡麻季的西港場次。',
-    caution:'四個產區的場次不同。當天攤位及體驗時間請確認主辦單位公告。',
+    caution:'12/4 09:00 起至 12/6 23:00，後營1號至1之22號及後營421之6號至2之9號（區道南44線）實施交通管制，請依現場指揮通行。活動在 12/5、12/6 兩天舉行。',
     source:{title:'臺南市政府｜臺南胡麻季各產區場次',url:'https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8845672',publishedAt:'2026-11-07'},
-    reviewedAt:'2026-11-19'
+    additionalSources: [{
+      title: '臺南市政府交通局｜胡麻季後營路段與管制時間',
+      url: 'https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=32da45df-ec8c-4cd4-a4f0-226520c6ef5c&pageIndex=1',
+      publishedAt: '2026-11-23',
+      reviewedAt: '2026-11-30'
+    }],
+    reviewedAt:'2026-11-30'
   },
   {
     "id": "guanziling-hot-spring-festival-2026",
@@ -43,14 +113,15 @@ export const tainanEvents = [
       "baihe"
     ],
     "category": "festival",
-    "description": "想在山城散步，可以沿寶泉公園、嶺頂公園與大成殿看夜間燈飾。2026 年賞燈到 11 月 22 日，每晚 17:00 點燈至午夜。",
+    "description": "今年的溫泉美食節於 11/22 落幕。11/7、11/8 主題周在嶺頂公園與大成殿廣場舉行，結合美食市集、音樂與火舞演出。",
     "source": {
       "title": "臺南市政府觀光旅遊局｜關子嶺主題周、夜間燈飾與加開小旅行",
       "url": "https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8845359",
       "publishedAt": "2026-11-05"
     },
-    "reviewedAt": "2026-11-19",
-    "caution": "賞燈期間不代表每天都有市集或演出。11/7、11/8 主題周及 11/17、11/18 兩梯小旅行已結束。晚間賞燈請確認當日交通及現場安排。"
+    additionalSources: [guanzilingLightsNotice],
+    "reviewedAt": "2026-11-30",
+    "caution": "11/17、11/18 兩梯小旅行也已結束。另有部分夜間燈飾續展至 2027/3/1，詳見市府 11/24 續展公告。"
   },
   {
     "id": "kunshen-salt-festival-2026",
@@ -89,8 +160,14 @@ export const tainanEvents = [
       "url": "https://www.chimeimuseum.org/special-exhibition/68a68f0a422a6/68a68fa1d1a3b",
       "publishedAt": null
     },
-    "reviewedAt": "2026-10-26",
-    "caution": "特展需購票；展期不代表每日開館。票種、預約方式、休館日及導覽場次請查館方最新公告。"
+    additionalSources: [{
+      title: '奇美博物館｜聖誕週末活動入園與特展票券',
+      url: 'https://www.chimeimuseum.org/event/6ad5dd0ae827d',
+      publishedAt: null,
+      reviewedAt: '2026-11-30'
+    }],
+    "reviewedAt": "2026-11-30",
+    "caution": "12/12、12/13、12/19、12/20 為聖誕週末。一般觀眾持特展票仍須另購當日活動票入園。符合活動免票資格者請攜證件到戶外售票口換票。其他日期的開館及特展預約請查館方公告。"
   },
   {
     "id": "taijiang-oral-culture-2026",

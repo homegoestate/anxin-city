@@ -1,6 +1,7 @@
+import {eventSources} from './event-sources.js?v=32.2.0';
 import {tainanDistricts,tainanSeasons,tainanSources} from './tainan-data.js';
 import {tainanAtlas,tainanAtlasSources} from './tainan-atlas.js';
-import {tainanEvents} from './tainan-events.js?v=32.1.0';
+import {tainanEvents} from './tainan-events.js?v=32.2.0';
 import {eventInMonth,eventStatus,taiwanDate} from './seasons-state.js';
 import {lifeStops} from './life-places.js';
 import {districtWalks} from './district-stories.js';
@@ -32,7 +33,7 @@ function collection(id,title,items,empty,limit=3) {
 }
 function datedCard(e) {
   const status={ongoing:'進行中',upcoming:'即將舉行',ended:'已結束'}[eventStatus(e)]||'待確認';
-  return `<article class="alm-entry"><div class="alm-meta">${status} · ${clean(e.venue)}</div><h4>${clean(e.title)}</h4><strong class="alm-time">${clean(e.dateLabel)}</strong><p>${clean(e.description)}</p><details class="alm-ref"><summary>出發前確認</summary><p>${clean(e.caution)}</p>${citation({...e.source,reviewedAt:e.reviewedAt})}</details></article>`;
+  return `<article class="alm-entry"><div class="alm-meta">${status} · ${clean(e.venue)}</div><h4>${clean(e.title)}</h4><strong class="alm-time">${clean(e.dateLabel)}</strong><p>${clean(e.description)}</p><details class="alm-ref"><summary>出發前確認</summary><p>${clean(e.caution)}</p>${eventSources(e).map(citation).join('')}</details></article>`;
 }
 let active=null;
 export function openAlmanac({trigger,period,area,walk}) {

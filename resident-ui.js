@@ -1,5 +1,6 @@
+import {eventSources} from './event-sources.js?v=32.2.0';
 import {residents,residentEvents,residentEventSources} from './resident-data.js?v=10.0.0';
-import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.1.0';
+import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.2.0';
 import {eventStatus,taiwanDate} from './seasons-state.js';
 import {createConversation,chooseReply,currentNode} from './resident-state.js?v=8.0.0';
 import {readingButtonHtml} from './service-hub.js?v=11.0.0';
@@ -20,7 +21,7 @@ const sharedEvents = tainanEvents.map(event => ({
  id:event.id, title:event.title, district:event.venue,
  startDate:event.startDate, endDate:event.endDate, dateLabel:event.dateLabel,
  summary:event.description, note:event.caution, url:event.source.url,
- sources:[{...event.source, reviewedAt:event.reviewedAt}],
+ sources:eventSources(event),
 }));
 const sharedIds = new Set(sharedEvents.map(event => event.id));
 const eventList = [...sharedEvents, ...residentEvents.filter(event => !sharedIds.has(event.id)).map(event => ({

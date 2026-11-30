@@ -1,7 +1,8 @@
+import {eventSources} from '../event-sources.js?v=32.2.0';
 import { tainanDistricts, tainanRegions, tainanSources } from '../tainan-data.js';
 import { tainanAtlas, tainanAtlasSources } from '../tainan-atlas.js';
-import { tainanUpdates } from '../tainan-updates.js?v=32.1.0';
-import { tainanEvents } from '../tainan-events.js?v=32.1.0';
+import { tainanUpdates } from '../tainan-updates.js?v=32.2.0';
+import { tainanEvents } from '../tainan-events.js?v=32.2.0';
 import { filterSeasonEntries } from '../seasons-state.js';
 import { culturePlaces, cultureSources } from '../culture-data.js';
 import { dayStories } from '../first-day/daylife-data.js';
@@ -196,7 +197,7 @@ function placeCards(district, atlas) {
     `<p>${escapeHtml(place.hook)}</p><a class="card-more" href="../?start=culture&amp;place=${encodeURIComponent(place.id)}">進入文化走讀 →</a>${sourceDetails(place.sourceIds, cultureSources)}`, 'culture'));
   const events = filterSeasonEntries(tainanEvents, { mode: 'events', district: district.id });
   const eventCards = events.map(event => card('本區已公告活動', event.title,
-    `<p><strong>${escapeHtml(event.dateLabel)}</strong></p><p>${escapeHtml(event.venue)}</p><p>${escapeHtml(event.description)}</p><p class="note">${escapeHtml(event.caution)}</p><a class="card-more" href="${escapeHtml(event.source.url)}">${escapeHtml(event.source.title)} ↗</a><span class="source-date">查核 ${escapeHtml(event.reviewedAt)}</span>`, 'event'));
+    `<p><strong>${escapeHtml(event.dateLabel)}</strong></p><p>${escapeHtml(event.venue)}</p><p>${escapeHtml(event.description)}</p><p class="note">${escapeHtml(event.caution)}</p>${sourceList(eventSources(event))}`, 'event'));
   return `<div class="entry-grid">${[story, ...attractions, ...culture, ...eventCards].join('')}</div><a class="all-events" href="../?start=events">看全市已公告活動 →</a>`;
 }
 

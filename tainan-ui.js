@@ -1,14 +1,14 @@
 import {mountFucheng} from './fucheng/ui.js?v=17.0.0';
 import {readingButtonHtml} from './service-hub.js?v=11.0.0';
 import {tainanRegions,tainanDistricts,tainanSources,tainanSeasons,tainanReviewedAt} from './tainan-data.js?v=12.0.0';
-import {tainanUpdates,tainanUpdatesReviewedAt} from './tainan-updates.js?v=32.1.0';
+import {tainanUpdates,tainanUpdatesReviewedAt} from './tainan-updates.js?v=32.2.0';
 import {tainanAtlas,tainanAtlasSources,tainanAtlasReviewedAt} from './tainan-atlas.js?v=8.0.0';
 import {PASSPORT_KEY,restorePassport,stampDistrict,filterDistricts,filterAttractions,quizOutcome} from './tainan-state.js?v=8.0.0';
 
 import {culturePlaces} from './culture-data.js?v=12.0.0';
 
-import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.1.0';
-import {seasonsView,SEASON_PAGE_SIZE} from './seasons-view.js?v=12.0.0';
+import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.2.0';
+import {seasonsView,SEASON_PAGE_SIZE} from './seasons-view.js?v=32.2.0';
 import {taiwanDate} from './seasons-state.js?v=12.0.0';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,8 +1,9 @@
+import {eventSources} from './event-sources.js?v=32.2.0';
 import { lifeStops, featuredStops, districtWalks, districtName, encounters, tourRegions, drawWalkMap } from './district-tour-data.js?v=27.0.0';
 import { stampArt } from './life-encounters.js?v=26.0.0';
 import { lifeFor } from './first-day/daylife-life-data.js';
 import { dayStories } from './first-day/daylife-data.js?v=21.0.0';
-import { tainanEvents } from './tainan-events.js?v=32.1.0';
+import { tainanEvents } from './tainan-events.js?v=32.2.0';
 import { eventStatus, taiwanDate } from './seasons-state.js';
 import { neighborsFor } from './street-neighbors.js?v=29.0.0';
 import { projectLabels, wireMapLabels } from './map-labels.js?v=29.0.0';
@@ -65,7 +66,7 @@ function replyHtml(stop, topic, events) {
     return `<p class="lt-question">${escape(item.question)}</p><h3>${escape(item.name)}</h3><p>${escape(item.answer)}</p>${sourceLink(item.url, item.source, item.checked)}${extras}`;
   }
   if (topic === 'event') {
-    return events.map(({ event, status }) => `<article class="lt-event"><small>${statusText[status]} · ${escape(event.dateLabel)}</small><h3>${escape(event.title)}</h3><p>${escape(event.venue)}</p><p class="lt-note">${escape(event.caution)}</p>${sourceLink(event.source.url, event.source.title, event.reviewedAt)}</article>`).join('');
+    return events.map(({ event, status }) => `<article class="lt-event"><small>${statusText[status]} · ${escape(event.dateLabel)}</small><h3>${escape(event.title)}</h3><p>${escape(event.venue)}</p><p class="lt-note">${escape(event.caution)}</p>${eventSources(event).map(s => sourceLink(s.url, s.title, s.reviewedAt)).join('')}</article>`).join('');
   }
   return `<p>${escape(stop.hello)}</p>`;
 }
