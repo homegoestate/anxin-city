@@ -1,6 +1,32 @@
 // Most recent manual review. Each record retains its own review date and sources.
-export const tainanUpdatesReviewedAt = "2026-11-30";
+export const tainanUpdatesReviewedAt = "2026-12-07";
 export const tainanUpdates = [
+  {
+    "id": "dongning-underpass-repair-202612",
+    "title": "東寧地下道搶修與改道",
+    "kind": "development",
+    "districtNames": ["東區"],
+    "status": "公告封閉期間為 12/7–12/21",
+    "statusDetail": "工務局公告 2026/12/7 至 12/21 全段封閉，預計 15 天，修補反覆出現坑洞的路面並改善排水。",
+    "summary": "平常走東寧地下道通勤或接送的人，封閉期間可改走青年路或小東路，並預留繞行時間。",
+    "lifeQuestion": "平日上下班或接送時，從家裡改走青年路或小東路，哪條路較順？",
+    "publishedAt": "2026-12-04",
+    "effectiveAt": "2026-12-07",
+    "reviewedAt": "2026-12-07",
+    "sources": [
+      {
+        "title": "臺南市政府工務局｜東寧地下道封閉期間及替代道路",
+        "url": "https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8850244",
+        "date": "2026-12-04"
+      },
+      {
+        "title": "臺南市政府工務局｜地下道清冊列東寧地下道位於東區東寧路",
+        "url": "https://data.tainan.gov.tw/Resource/d75e34b6-5d37-4884-a206-d6df47564470?handler=GoJson",
+        "date": null
+      }
+    ],
+    "caution": "12/21 是原公告的封閉末日。之後如需通行，請先確認工務局的復通消息，並依現場指示行駛。"
+  },
   {
     "id": "tainan-rail-underground",
     "title": "臺南鐵路地下化・第一階段",
@@ -180,13 +206,13 @@ export const tainanUpdates = [
       "安平區",
       "中西區"
     ],
-    "status": "受理中",
-    "statusDetail": "2026年度受理期間為1/1上午9時至12/31下午5時；截至查核日仍在公告受理期間。",
+    "status": "2026 年度受理至 12/31 下午 5 時",
+    "statusDetail": "2026 年度自 2026/1/1 上午 9 時至 12/31 下午 5 時受理。2027 年度另訂於 2027/1/1 上午 9 時至 12/31 下午 5 時受理。",
     "summary": "租屋前可檢查補貼資格，金額依家庭條件與地區分級；完成申請及審查後，再確認實際可領補貼。",
-    "lifeQuestion": "租約承租人、家庭成員、所得與住宅持有狀況，是否符合2026年度補貼資格？",
+    "lifeQuestion": "今年領過補貼，手上的租約到明年還有效嗎？依申請或核撥時間，明年能由系統帶入，還是要自行提出申請？",
     "publishedAt": "2025-09-17",
     "effectiveAt": "2026-01-01",
-    "reviewedAt": "2026-10-25",
+    "reviewedAt": "2026-12-07",
     "sources": [
       {
         "title": "臺南市都市發展局｜2026年度租金補貼受理公告",
@@ -202,9 +228,19 @@ export const tainanUpdates = [
         "title": "臺南市都市發展局｜2026年10月租金補貼持續辦理說明",
         "url": "https://www.tainan.gov.tw/News_Content.aspx?n=13370&s=8841991",
         "date": "2026-10-15"
+      },
+      {
+        "title": "內政部國土管理署｜2027 年度受理公告、舊戶資格及有效租約條件",
+        "url": "https://w3fs.tainan.gov.tw/Download.ashx?icon=.pdf&n=5YWs5ZGKMTE25bm0MzAw5YSE5YWD5Lit5aSu5pO05aSn56ef6YeR6KOc6LK85bCI5qGI6KiI55Wr56ef6YeR6KOc6LK85Y%2BX55CG55Sz6KuLLnBkZg%3D%3D&u=LzAwMi9GUzAxLzE2OS9yZWxmaWxlLzE5MTMwLzg4NDIxMDAvZjRhMTU3NWUtNGZmYy00ZGNjLTg1YzItOWI0M2VkZmMxMTFkLnBkZg%3D%3D",
+        "date": "2026-10-13"
+      },
+      {
+        "title": "臺南市新營區公所｜2027 年度租金補貼申請方式",
+        "url": "https://xinying.tainan.gov.tw/News_Content.aspx?n=8224&s=8842060&sms=11390",
+        "date": "2026-10-15"
       }
     ],
-    "caution": "申請不等於核定；金額、續領與資料變更依個案審查。2026年度期限不能直接延用至2027年。"
+    "caution": "2026 年 8 月有核撥紀錄，或在 2026/9/1 至 12/31 申請並經審查合格的家庭，若已檢附 2027 年有效租約，可由國土署帶入明年度申請。其他申請人依新戶方式辦理，補貼金額與續領資格仍須審查。"
   },
   {
     "id": "tpass-tainan-2026",

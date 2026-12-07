@@ -1,6 +1,6 @@
 import {eventSources} from './event-sources.js?v=32.2.0';
 import {residents,residentEvents,residentEventSources} from './resident-data.js?v=10.0.0';
-import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.2.0';
+import {tainanEvents,tainanEventsReviewedAt} from './tainan-events.js?v=32.3.0';
 import {eventStatus,taiwanDate} from './seasons-state.js';
 import {createConversation,chooseReply,currentNode} from './resident-state.js?v=8.0.0';
 import {readingButtonHtml} from './service-hub.js?v=11.0.0';

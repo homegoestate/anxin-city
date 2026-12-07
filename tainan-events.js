@@ -2,7 +2,7 @@
 // 新增時須有當年度確定日期；已結束紀錄保留，由臺灣日期篩選狀態。
 // 日期範圍不保證每天有節目或開館；請一起呈現 dateLabel 與 caution。
 // 研究證據：work/seasons-v12/research/events.md；work/weekly-20261102；work/weekly-20261109；work/weekly-20261116。
-export const tainanEventsReviewedAt = '2026-11-30';
+export const tainanEventsReviewedAt = '2026-12-07';
 
 const guanzilingLightsNotice = {
   title: '臺南市政府觀光旅遊局｜溫泉美食節落幕與部分燈飾續展公告',
@@ -12,6 +12,31 @@ const guanzilingLightsNotice = {
 };
 
 export const tainanEvents = [
+  {
+    id: 'madou-mascots-2026-12-12',
+    title: '2026 台南萌市力・萌力爭霸戰',
+    startDate: '2026-12-12',
+    endDate: '2026-12-12',
+    dateLabel: '2026/12/12（六）10:00–16:00',
+    venue: '麻豆區曾文市政願景園區',
+    districtIds: ['madou'],
+    category: 'festival',
+    description: '園區裡有親子闖關、氣墊遊戲與小農市集。想和魚頭君、麻豆柚兒等八位吉祥物互動，可以安排下午到場。',
+    caution: '12/12 橘10、橘10-1、黃20公車不停靠「曾文市政願景園區」站，請改在鄰近站點上下車。闖關卡在服務台領取，限量500張。',
+    source: {
+      title: '臺南市政府觀光旅遊局｜台南萌市力活動時間與節目',
+      url: 'https://www.twtainan.net/zh-tw/event/newsdetail/8179/',
+      publishedAt: '2026-12-03',
+      reviewedAt: '2026-12-07'
+    },
+    additionalSources: [{
+      title: '臺南市公共運輸處｜12/12 曾文市政願景園區站暫停服務',
+      url: 'https://traffic.tainan.gov.tw/PTO/Announcement/trafficcontrolannouncement?PageType=1&id=a0035a14-bc23-46a0-9834-5b57c06b932d',
+      publishedAt: '2026-12-02',
+      reviewedAt: '2026-12-07'
+    }],
+    reviewedAt: '2026-12-07'
+  },
   {
     id: 'xinying-minzhi-christmas-2026',
     title: '幸福臺南耶誕點燈・新營民治市民廣場',
@@ -78,14 +103,21 @@ export const tainanEvents = [
     venue: '中西區運河河樂展區、新營文化中心與綠川廊道',
     districtIds: ['west-central', 'xinying'],
     category: 'festival',
-    description: '想沿著水岸看聖誕樹，可以選中西區的河樂廣場，也可以到新營，從文化中心沿綠川廊道散步。兩處主題燈區從十一月底一路亮到元旦連假。',
-    caution: '點燈晚會分兩場。12/6 中西區河樂展區 18:30–20:30，12/12 新營文化中心廣場 17:30–19:30。12/6 08:00–22:00 環河街（民生路二段至金華新路）、中正路（環河街至金華路三段）及河中街雙向封閉。',
+    description: '12/12（六）到新營文化中心廣場及綠川廊道，15:00–19:30 有聖誕市集，17:30–19:30 舉行點燈晚會。12/5 的民治市民廣場活動與 12/6 18:30–20:30 的中西區河樂點燈晚會均已結束。',
+    caution: '中西區河樂燈區交通管制分兩次。12/5 23:00 至 12/7 14:00 管制環河街（民生路二段至金華新路）、中正路南北側（環河街至金華路三段）及河中街。12/24 00:00–24:00 僅管制上述環河街與中正路路段。',
     source: {
-      title: '臺南市政府觀光旅遊局｜2026 台南聖誕燈節與河樂周邊交通管制（11/24 更新）',
+      title: '臺南市政府觀光旅遊局｜聖誕燈區、新營市集與點燈晚會（12/1 更新）',
       url: 'https://www.twtainan.net/zh-tw/event/activitydetail/7632/',
-      publishedAt: '2026-11-20'
+      publishedAt: '2026-11-20',
+      reviewedAt: '2026-12-07'
     },
-    reviewedAt: '2026-11-30'
+    additionalSources: [{
+      title: '臺南市政府交通局｜中西區河樂燈區兩次交通管制時段與路段',
+      url: 'https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=92cde099-e31c-4c64-a498-1e87ac22cd67',
+      publishedAt: '2026-12-01',
+      reviewedAt: '2026-12-07'
+    }],
+    reviewedAt: '2026-12-07'
   },
   {
     id:'xigang-sesame-2026',title:'2026 臺南胡麻季・西港場',

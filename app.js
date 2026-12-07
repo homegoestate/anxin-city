@@ -28,10 +28,10 @@ async function exploreAction(action){
   }
  }catch(error){console.error(error);toast('這段散步資料暫時無法載入，請稍後再試。');}
 }
-const tainanExplorer=featureProxy('台南散步',()=>import('./tainan-ui.js?v=32.2.0'),m=>m.createTainanExplorer({onStartMission:id=>enhancements.showPersona(id),onFeedback:context=>enhancements.openFeedback(context),onExploreCulture:target=>cultureWalk.open(target),toast}),['open','openTarget']);
+const tainanExplorer=featureProxy('台南散步',()=>import('./tainan-ui.js?v=32.3.0'),m=>m.createTainanExplorer({onStartMission:id=>enhancements.showPersona(id),onFeedback:context=>enhancements.openFeedback(context),onExploreCulture:target=>cultureWalk.open(target),toast}),['open','openTarget']);
 let cultureInstance;
 const cultureWalk=featureProxy('文化走讀',()=>import('./culture-ui.js?v=17.0.0'),m=>cultureInstance=m.createCultureWalk({onExplore:action=>{cultureInstance.close();exploreAction(action);},onFeedback:context=>{cultureInstance.close();enhancements.openFeedback(context);},onResidents:()=>{cultureInstance.close();residentChat.open();},toast}),['open']);
-const residentChat=featureProxy('街坊聊聊',()=>import('./resident-ui.js?v=32.2.0'),m=>m.createResidentChat({onExplore:exploreAction,onMission:()=>enhancements.openPeople(),onFeedback:context=>enhancements.openFeedback({scene:'general',persona:'none',contextLabel:'街坊聊聊｜'+(context.residentName||'日常對話')}),toast}),['open']);
+const residentChat=featureProxy('街坊聊聊',()=>import('./resident-ui.js?v=32.3.0'),m=>m.createResidentChat({onExplore:exploreAction,onMission:()=>enhancements.openPeople(),onFeedback:context=>enhancements.openFeedback({scene:'general',persona:'none',contextLabel:'街坊聊聊｜'+(context.residentName||'日常對話')}),toast}),['open']);
 
 const journeys = {
   buy: { no:'01', english:'A HOME TO BEGIN', name:'買房過戶', title:'買房前，先看懂權利與責任。', subtitle:'從產權、契約到付款與登記，陪您把重要的交易步驟想清楚。', steps:[['先整理購屋條件','釐清購屋目的、自備款與每月可負擔金額，留下生活預備金。'],['看懂物件與交易條件','確認土地、建物及使用現況，整理契約、付款與點交的待確認事項。'],['安排貸款與簽約','向銀行確認鑑價、申貸條件與時程，再協調付款與交屋安排。'],['完成過戶與交屋','依個案辦理稅費、登記、撥款與點交，逐項確認交付內容。']],checks:[['購屋預算與自備款範圍','先列出可運用資金與希望保留的預備金。'],['物件基本資料','整理地址、坪數、用途及手邊的物件資料。'],['貸款需求與財力資料','先盤點收入及既有負債；實際申貸文件依銀行要求。'],['預計簽約與交屋時間','列出希望完成時間及需要配合的安排。']],question:'除了房價，我還需要準備哪些支出？如果銀行鑑價與預期不同，付款安排要怎麼調整？'},
@@ -130,7 +130,7 @@ async function showLifeTour(id, trigger, options = {}) {
   if (tourOpening) return;
   tourOpening = true;
   try {
-    const { openLifeTour } = await import('./life-tour.js?v=32.2.0');
+    const { openLifeTour } = await import('./life-tour.js?v=32.3.0');
     await openLifeTour(id, trigger, options);
   } catch (error) {
     console.error('台南街區載入失敗', error);
@@ -174,7 +174,7 @@ document.addEventListener('click', event => {
 });
 async function openSeasonGuide(trigger, period, area) {
   try {
-    const {openAlmanac} = await import('./city-almanac.js?v=32.2.0');
+    const {openAlmanac} = await import('./city-almanac.js?v=32.3.0');
     openAlmanac({trigger,period,area,walk:id=>showLifeTour(id,trigger)});
   } catch (error) {
     console.error('風味曆載入失敗',error);

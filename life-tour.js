@@ -3,7 +3,7 @@ import { lifeStops, featuredStops, districtWalks, districtName, encounters, tour
 import { stampArt } from './life-encounters.js?v=26.0.0';
 import { lifeFor } from './first-day/daylife-life-data.js';
 import { dayStories } from './first-day/daylife-data.js?v=21.0.0';
-import { tainanEvents } from './tainan-events.js?v=32.2.0';
+import { tainanEvents } from './tainan-events.js?v=32.3.0';
 import { eventStatus, taiwanDate } from './seasons-state.js';
 import { neighborsFor } from './street-neighbors.js?v=29.0.0';
 import { projectLabels, wireMapLabels } from './map-labels.js?v=29.0.0';
