@@ -87,7 +87,7 @@ export function openPopulation({ districtId, trigger, onVisit, onAssess } = {}) 
     <button type="button" data-pop-close aria-label="關閉人口地圖">關閉 <b aria-hidden="true">×</b></button></header>
     <nav class="pop-nav" aria-label="人口查詢方式"><button data-pop-tab="map" type="button">分布地圖</button>
     <button data-pop-tab="compare" type="button">兩區比較</button><button data-pop-tab="list" type="button">全區排名</button></nav>
-    <div class="pop-scroll"><div data-pop-pane></div>${sourceBlock()}</div>`;
+    <div class="pop-scroll"><a class="pop-national" data-city-chapter="taiwan" href="./taiwan/" aria-haspopup="dialog">看全台 22 縣市人口與景點 →</a><div data-pop-pane></div>${sourceBlock()}</div>`;
   document.body.append(dialog);
   const el = selector => dialog.querySelector(selector);
   const pane = el('[data-pop-pane]');

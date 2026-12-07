@@ -1,0 +1,90 @@
+:root { color-scheme:light; --ink:#143d3b; --soft:#48605b; --paper:#f8f6ed; --line:#cbd2bc; --teal:#176a65; --accent:#b55936; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif; }
+h1,h2,h3,p { margin:0; }
+h1,.postcard h2,.postcard h3 { font-family:"Noto Serif TC","Songti TC",serif; }
+a { color:inherit; text-underline-offset:.2em; }
+a:hover { color:#99432b; }
+button,select { font:inherit; color:inherit; }
+button,select,summary { cursor:pointer; }
+:focus-visible { outline:3px solid #a44d2e; outline-offset:3px; }
+.wrap { width:min(1060px,calc(100% - 40px)); margin-inline:auto; }
+.sr,.skip:not(:focus) { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+.skip:focus { position:absolute;background:white;padding:8px;z-index:5; }
+.mast { background:#164a46;color:#fff8e6;border-bottom:3px solid #d8b885; }
+.mast .wrap { display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:12px; }
+.mast a:hover { color:white; }
+.brand { display:flex;gap:9px;align-items:center;text-decoration:none;font-weight:750;line-height:1.25;letter-spacing:.065em; }
+.brand small { display:block;font-size:.73rem;font-weight:500;letter-spacing:.04em; }
+.mast .wrap>a:last-child { font-size:.88rem;padding-block:12px; }
+.intro { display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(22px,4vw,46px) 0 22px; }
+h1 { font-size:clamp(1.9rem,4.6vw,3.25rem);line-height:1.22;letter-spacing:.025em; }
+.intro p { margin-top:8px;color:var(--soft); }
+.national { border-left:3px solid #bd744d; padding-left:15px;white-space:nowrap; }
+.national span,.national small { display:block;color:var(--soft);font-size:.84rem; }
+.national strong { font-size:clamp(1.2rem,2.6vw,1.9rem);font-variant-numeric:tabular-nums; }
+.sheets { display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:stretch; }
+.map-sheet,.postcard,.compare,.ledger { border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffdf7; }
+.map-sheet { display:flex;flex-direction:column; }
+.map-heading,.map-foot { display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 18px; }
+.map-heading h2 { font-size:1.05rem; }
+select { max-width:100%;min-height:44px;padding:6px 26px 6px 11px;background:#fffef8;border:1px solid #93aa9a;border-radius:7px; }
+.sea { display:grid;place-items:center;flex:1;background-color:#dfeddf;background-image:radial-gradient(#b2cdbd 0.8px,transparent 0.8px);background-size:12px 12px;padding:8px; }
+#county-map { width:100%;height:clamp(254px,37vw,385px);display:block; }
+.land { fill:#f0dfaf;stroke:#3d7166;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer; }
+.land:nth-child(3n) {fill:#e1d59d;} .land:nth-child(4n) {fill:#f2e6bc;}
+.land:hover {fill:#e8af75;}
+.land.chosen {fill:#b65b39;stroke:#603e2d;stroke-width:1.5;}
+.inset-label { font:600 12px system-ui,sans-serif;fill:#254d49;cursor:pointer;paint-order:stroke;stroke:#e5f0e3;stroke-width:3px; }
+.inset-box {fill:transparent;stroke:#89aa99;stroke-dasharray:3 3;cursor:pointer;}
+.map-foot {justify-content:start;color:var(--soft);font-size:.82rem;min-height:41px;}
+.symbol {width:11px;height:11px;border-radius:3px;background:var(--accent);}
+.inset-note {margin-left:auto;}
+.postcard {padding:clamp(18px,3vw,36px);background:#fffcf1;border-top:5px solid #ad5938;}
+.post-head,.route { display:flex;align-items:center;justify-content:space-between;color:#7e432d;font-weight:700;font-size:.9rem; }
+.post-head { border-bottom:1px solid #d8c9a5;padding-bottom:9px; }
+.postcard h2 { font-size:clamp(2rem,4vw,3.25rem);line-height:1.25;margin:14px 0 4px;}
+.residents strong { font-variant-numeric:tabular-nums;font-size:1.5rem; }
+.metrics {color:var(--soft);font-size:.92rem;}
+.route {justify-content:start;gap:10px;border-top:1px dashed #c9ba9a;padding-top:18px;margin:18px 0 5px;}
+.stop { padding:2px 8px;border:1px solid #c7a284;border-radius:4px; }
+.postcard h3 {font-size:1.5rem;}
+#story {margin:5px 0 4px;line-height:1.75;}
+.source-link,.walk { display:inline-flex;align-items:center;min-height:44px; }
+.walk {display:flex;width:fit-content;font-weight:700;color:var(--teal);}
+[hidden] {display:none!important;}
+.compare {margin:18px 0 12px;padding:clamp(18px,3vw,30px);}
+.compare h2,.ledger summary {font-size:1.25rem;}
+.compare>div>p,footer,.fields label {color:var(--soft);}
+.fields,.bars {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.fields {margin:16px 0 12px;}
+.fields label {font-weight:650;display:grid;gap:4px;}
+.bars .bar-label {display:flex;justify-content:space-between;flex-wrap:wrap;gap:1px 8px;font-size:.9rem;}
+progress {width:100%;height:.6rem;appearance:none;border:0;border-radius:99px;overflow:hidden;background:#e5e8d9;}
+progress::-webkit-progress-bar {background:#e5e8d9;}
+progress::-webkit-progress-value {background:#16736d;}
+progress::-moz-progress-bar {background:#16736d;}
+.bars>div+div progress::-webkit-progress-value {background:#ab6748;}
+.bars>div+div progress::-moz-progress-bar {background:#ab6748;}
+#difference {margin-top:12px;font-weight:700;}
+.ledger summary {padding:15px 20px;font-weight:700;}
+.ledger ol {margin:0;padding:0 20px 12px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;}
+.ledger button {width:100%;border:0;border-top:1px solid var(--line);padding:9px 1px;min-height:44px;display:flex;align-items:center;gap:8px;background:transparent;text-align:left;}
+.ledger button:hover {background:#eff1de;}
+.ledger .rank {color:#697b70;font-size:.84rem;min-width:1.6em;}
+.ledger .amount {margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;}
+footer {padding:22px 4px 36px;font-size:.88rem;}
+footer h2 {font-size:1rem;color:var(--ink);}
+footer p {margin:4px 0;}
+@media(max-width:720px){
+ .wrap {width:calc(100% - 24px);}
+ .intro {display:block;}
+ .national {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-top:12px;padding-left:9px;}
+ .sheets {grid-template-columns:1fr;gap:12px;}
+ .map-heading,.map-foot {padding:8px 12px;}
+ #county-map {height:270px;}
+ .postcard h2 {margin-top:10px;}
+ .fields,.bars {gap:12px;}
+ .ledger ol {grid-template-columns:1fr;}
+}
+@media(max-width:370px){.national small{flex-basis:100%;} .bars .bar-label {display:grid;} }

@@ -1,5 +1,6 @@
 // A chapter sits above the same district and camera. The original games keep their own state.
 const chapters = {
+  taiwan: {title:'台灣縣市生活地圖',path:'./taiwan/'},
   lantern: {title:'今晚，巷口留一盞燈',path:'./first-day/lantern/'},
   'first-day': {title:'小安在台南的第一天',path:'./first-day/'},
   fucheng: {title:'府城四段散步',path:'./fucheng/'},
@@ -53,6 +54,7 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
     const chapterFrame=document.createElement('iframe');
     frame=chapterFrame;frame.title=chapters[id].title;
     reader.querySelector('#chapter-title').textContent=frame.title;
+    reader.querySelector('[data-back]').textContent=opener?.closest('#population-guide[open]') ? '回到台南人口地圖' : opener?.closest('.lt-mini[open]') ? '回到街區選單' : '回到街上';
     frame.addEventListener('load',()=>{
       if(frame!==chapterFrame || !reader.open)return;
       const doc=frame.contentDocument;
@@ -104,7 +106,7 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
   document.addEventListener('click',e=>{
     const item=e.target.closest('[data-life-activities],[data-city-chapter],[data-city-mission],[data-city-extra]');
     if(!item||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    if(item.closest('#life-tour'))opener=item;
+    if(item.closest('#life-tour, #population-guide'))opener=item;
     e.preventDefault();
     if(item.hasAttribute('data-life-activities')){
       if(!menu.open)menu.showModal();

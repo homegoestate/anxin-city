@@ -1,7 +1,7 @@
 import { createExperienceUI } from './experience-ui.js?v=24.0.0';
 import { createServiceHub } from './service-hub.js?v=11.0.0';
 import { createEnhancements } from './enhancements.js?v=27.0.0';
-import { connectActivities } from './city-activities.js?v=31.0.0';
+import { connectActivities } from './city-activities.js?v=33.0.0';
 import { lazyFeature } from './lazy-feature.js?v=13.0.0';
 import { createCityGuide } from './city-guide.js?v=25.0.0';
 import { lifeStops } from './district-tour-data.js?v=27.0.0';
@@ -130,7 +130,7 @@ async function showLifeTour(id, trigger, options = {}) {
   if (tourOpening) return;
   tourOpening = true;
   try {
-    const { openLifeTour } = await import('./life-tour.js?v=32.3.0');
+    const { openLifeTour } = await import('./life-tour.js?v=33.0.0');
     await openLifeTour(id, trigger, options);
   } catch (error) {
     console.error('台南街區載入失敗', error);
@@ -146,7 +146,7 @@ const streetTrigger = selector => document.querySelector('#life-tour[open] ' + s
 async function showDistrictGuide(kind, districtId, trigger) {
   try {
     if (kind === 'population') {
-      const {openPopulation} = await import('./population.js?v=32.0.0');
+      const {openPopulation} = await import('./population.js?v=33.0.0');
       openPopulation({
         districtId, trigger,
         onVisit: id => {

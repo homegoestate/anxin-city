@@ -497,7 +497,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
       const here = stop.id === selected, has = heldStamps.has(stop.id);
       return `<button type="button" data-life-district="${stop.id}" aria-label="${escape(stop.name)}，${escape(stop.title)}${has ? '，已收章' : ''}"${here ? ' aria-current="location"' : ''}><span><strong>${escape(stop.name)}</strong><small>${escape(stop.title)}</small></span>${has ? '<span class="lt-directory-stamp" aria-hidden="true">✓</span>' : icon('arrow')}</button>`;
     }).join('')}</div></section>`).join('');
-    openMini('選擇台南 37 區', `<label class="lt-district-search">找街區或地標<input type="search" data-life-search placeholder="例如：七股、鐵道" autocomplete="off"></label>${groups}<p class="lt-directory-empty" hidden role="status">找不到這個街區或地標，試試行政區名。</p>`, 'districts');
+    openMini('選擇台南 37 區', `<p><a data-city-chapter="taiwan" href="./taiwan/" aria-haspopup="dialog">也想逛別的縣市？看全台地圖與人口 →</a></p><label class="lt-district-search">找街區或地標<input type="search" data-life-search placeholder="例如：七股、鐵道" autocomplete="off"></label>${groups}<p class="lt-directory-empty" hidden role="status">找不到這個街區或地標，試試行政區名。</p>`, 'districts');
   }
   function filterDistricts(query) {
     const terms = query.trim().replaceAll('台','臺').split(/\s+/).filter(Boolean);

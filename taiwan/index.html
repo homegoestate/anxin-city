@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174f4b">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>台灣縣市生活地圖｜宏國地政 × 易丞地政・不動產安心城</title>
+  <meta name="description" content="從台南出發，探索台灣 22 縣市與離島。比較同月戶籍人口，再選一個地方走走。">
+  <link rel="icon" href="../first-day/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./counties.css">
+  <script type="module" src="./counties.js"></script>
+</head>
+<body>
+  <a class="skip" href="#county">跳至縣市選擇</a>
+  <header class="mast"><div class="wrap"><a class="brand" href="../"><img alt="" src="../first-day/icon.svg" width="34" height="34"><span>不動產安心城<small>宏國地政 × 易丞地政</small></span></a><a href="../atlas/">台南 37 區圖鑑 ↗</a></div></header>
+  <main class="wrap">
+    <div class="intro"><div><h1>台灣縣市生活地圖</h1><p>選一個縣市，看有多少人設籍在這裡，再找一站走走。</p></div><div class="national"><span>全台戶籍人口</span><strong id="total">讀取中…</strong><small id="period"></small></div></div>
+    <noscript><p>互動地圖需要啟用 JavaScript。你也可以直接查看<a href="https://www.ris.gov.tw/app/portal/346">內政部戶政司人口統計</a>。</p></noscript>
+    <div class="sheets">
+      <section class="map-sheet" aria-labelledby="map-title">
+        <div class="map-heading"><h2 id="map-title">點地圖，選縣市</h2><select id="county" aria-label="探索縣市"></select></div>
+        <div class="sea"><svg id="county-map" role="img" aria-label="台灣 22 縣市示意圖，也可以使用上方選單選擇縣市"></svg></div>
+        <div class="map-foot"><span class="symbol" aria-hidden="true"></span><strong id="map-selection"></strong><span class="inset-note">離島分框放大</span></div>
+      </section>
+      <article class="postcard" aria-labelledby="selected-name">
+        <div class="post-head"><span>地方手記</span><span id="number"></span></div>
+        <h2 id="selected-name"></h2><p class="residents"><strong id="selected-count"></strong> 人設籍</p>
+        <p class="metrics" id="metrics"></p>
+        <div class="route"><span class="stop">走訪一站</span><span id="district"></span></div>
+        <h3 id="place"></h3><p id="story"></p>
+        <a class="source-link" id="place-source" target="_blank" rel="noopener noreferrer">看官方景點介紹 ↗</a>
+        <a id="tainan-walk" class="walk" href="../atlas/">繼續探索台南 37 區 →</a>
+      </article>
+    </div>
+    <section class="compare" aria-labelledby="compare-title"><div><h2 id="compare-title">把兩個縣市放在一起看</h2><p>同一個月的戶籍人口，可以直接比較。</p></div>
+      <div class="fields"><label>探索縣市<select id="left"></select></label><label>比較縣市<select id="right"></select></label></div>
+      <div class="bars" id="bars"></div><p id="difference"></p>
+    </section>
+    <details class="ledger"><summary>查看 22 縣市完整人口排名</summary><ol id="ranking"></ol></details>
+    <footer><h2>這些數字怎麼讀？</h2><p>戶籍人口是月底在當地設籍的人數。若想了解通勤、採買或假日人潮，可以把人口與實際走訪的觀察放在一起看。</p>
+      <p><a id="data-source" target="_blank" rel="noopener noreferrer">人口統計原表 ↗</a> <span id="data-credit"></span></p>
+      <p id="map-credit"></p></footer>
+    <span role="status" class="sr" id="announcement"></span>
+  </main>
+</body>
+</html>
