@@ -1,6 +1,7 @@
 import { taiwanPopulation as data } from './taiwan-population.js';
 import { countyMap } from './county-shapes.js';
 import { countyPlaces } from './county-places.js';
+import { createWalk, loadTrail, nextTrail } from './culture-walk.js?v=34';
 
 const byId = id => document.getElementById(id);
 const fmt = new Intl.NumberFormat('zh-TW');
@@ -15,11 +16,13 @@ let current = canonical(url.searchParams.get('county'));
 let other = canonical(url.searchParams.get('compare'));
 if (!rows.has(current)) current = defaultCounty;
 if (!rows.has(other) || current === other) other = current === defaultCounty ? '高雄市' : defaultCounty;
+let trail = loadTrail(url.searchParams.get('trail'), current);
 
 function chooseCounty(name) {
   if (!rows.has(name)) return;
   if (name === other) other = current;
   current = name;
+  trail = nextTrail(trail,name);
   render();
 }
 
@@ -83,6 +86,7 @@ function render(writeUrl = true) {
   fillPicker('right', current);
   byId('right').value = other;
   for (const path of svg.querySelectorAll('.land')) path.classList.toggle('chosen', path.dataset.name === current);
+  for (const path of svg.querySelectorAll('.land')) path.classList.toggle('visited', path.dataset.name !== current && trail.includes(path.dataset.name));
   byId('selected-name').textContent = current;
   byId('selected-count').textContent = fmt.format(row.population);
   byId('map-selection').textContent = current + ' · ' + fmt.format(row.population) + ' 人';
@@ -93,6 +97,7 @@ function render(writeUrl = true) {
   byId('story').textContent = place.story;
   byId('place-source').href = place.url;
   byId('tainan-walk').hidden = current !== defaultCounty;
+  renderWalk(current,trail,other,countyPlaces);
   const maximum = Math.max(row.population, compared.population);
   byId('bars').replaceChildren(createBar(row,maximum),createBar(compared,maximum));
   const [larger,smaller] = row.population >= compared.population ? [row,compared] : [compared,row];
@@ -101,7 +106,9 @@ function render(writeUrl = true) {
   if (writeUrl) {
     url.searchParams.set('county',current);
     url.searchParams.set('compare',other);
+    url.searchParams.set('trail',trail.join('.'));
     history.replaceState(history.state,'',url);
+    if (window.frameElement) window.frameElement.dispatchEvent(new CustomEvent('county-walk-location'));
     byId('announcement').textContent = current + '，' + fmt.format(row.population) + ' 人。' + byId('difference').textContent;
   }
 }
@@ -146,6 +153,7 @@ byId('data-source').href = data.sourceUrl;
 byId('data-credit').textContent = data.sourceName + '，' + byId('period').textContent + '。';
 byId('map-credit').append(countyMap.attribution + '　',creditLink('行政界圖資',countyMap.sourceUrl),' · ',creditLink('圖資授權',countyMap.licenseUrl));
 drawMap();
+const renderWalk = createWalk(chooseCounty);
 fillPicker('county');
 fillPicker('left');
 byId('county').addEventListener('change',e => chooseCounty(e.target.value));

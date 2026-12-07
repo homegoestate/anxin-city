@@ -25,6 +25,9 @@
   letter-spacing: .06em;
 }
 
+.lt-cross-county { display:inline-flex;align-items:center;min-height:44px;color:#265b50;font:700 14px/1.3 var(--lt-sans);text-underline-offset:.2em; }
+.lt-dialog:not([data-view="overview"]) [data-national-overview] {display:none;}
+
 .lt-dialog .lt-street-back {
   display: inline-flex;
   align-items: center;

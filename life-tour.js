@@ -128,7 +128,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
     </nav></header>
     <main class="lt-main"><section class="lt-stage" aria-label="台南 37 區的街坊場景"><canvas class="lt-canvas" aria-hidden="true"></canvas><div class="lt-labels"></div>
       <div class="lt-static" hidden role="img" aria-label="街區散步插畫"><canvas class="lt-map-art" hidden></canvas></div>
-      <div class="lt-map-tools"><button type="button" data-life-districts aria-haspopup="dialog">${icon('pin')} 37 區選單</button><button type="button" data-life-overview>${icon('map')} 全市全景</button>
+      <div class="lt-map-tools"><button type="button" data-life-districts aria-haspopup="dialog">${icon('pin')} 37 區選單</button><button type="button" data-national-overview data-city-chapter="taiwan" aria-haspopup="dialog">往外看全台 ↗</button><button type="button" data-life-overview>${icon('map')} 全市全景</button>
       <label class="lt-region-filter"><span class="lt-sr">地圖地名顯示方式</span><select data-life-region><option value="">全市地名</option><option value="landmarks">只看圖示</option><optgroup label="依主題看地名">${tourRegions.map(region => `<option value="${region.id}">${escape(region.name)}</option>`).join('')}</optgroup></select></label><button type="button" data-season-guide aria-haspopup="dialog">${icon('calendar')} 台南風味曆</button></div>
       <div class="lt-play-tools"><button type="button" data-life-pause aria-label="暫停街景動畫" aria-pressed="false" title="暫停街景動畫">${icon('pause')}<span>暫停</span></button></div>
       <div class="ms-calls" role="group" aria-label="市場攤販的招呼" hidden></div><div class="lt-invite"></div>
@@ -274,7 +274,11 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
     const previous = stopById.get(trail[trail.length - 1]);
     const back = previous ? `<button type="button" class="lt-street-back" data-life-backtrack aria-label="走回上一站，${escape(previous.name)} ${escape(previous.title)}"><span aria-hidden="true">↶</span> 回${escape(previous.name)}</button>` : '';
     const options = neighborsFor(selected).map(next => `<button type="button" class="lt-street-next" data-life-neighbor="${escape(next.id)}"><span><strong>${escape(next.name)}</strong><small>${escape(next.title)}</small></span>${icon('arrow')}</button>`);
-    routes.innerHTML = `<div class="lt-street-direction"><strong>沿街走到鄰區</strong>${back}</div><div class="lt-street-options">${options.join('')}</div>`;
+    const northCoast = ['beimen','jiangjun','xuejia','houbi','dongshan','baihe','yanshui'];
+    const northTown = ['west-central','xinying','liuying','xiaying','liujia','guantian','madou','shanhua'];
+    const county = northCoast.includes(stop.districtId) ? '嘉義縣' : northTown.includes(stop.districtId) ? '嘉義市' : '高雄市';
+    const onward = './taiwan/?county='+encodeURIComponent(county)+'&amp;trail='+encodeURIComponent('臺南市.'+county)+'#culture-guide';
+    routes.innerHTML = `<div class="lt-street-direction"><strong>沿街走到鄰區</strong>${back}<a class="lt-cross-county" href="${onward}" data-cross-county data-city-chapter="taiwan">跨縣走讀 · ${county} →</a></div><div class="lt-street-options">${options.join('')}</div>`;
     routes.dataset.stop = stop.id;
   }
   function crossStreet(id) {
@@ -497,7 +501,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
       const here = stop.id === selected, has = heldStamps.has(stop.id);
       return `<button type="button" data-life-district="${stop.id}" aria-label="${escape(stop.name)}，${escape(stop.title)}${has ? '，已收章' : ''}"${here ? ' aria-current="location"' : ''}><span><strong>${escape(stop.name)}</strong><small>${escape(stop.title)}</small></span>${has ? '<span class="lt-directory-stamp" aria-hidden="true">✓</span>' : icon('arrow')}</button>`;
     }).join('')}</div></section>`).join('');
-    openMini('選擇台南 37 區', `<p><a data-city-chapter="taiwan" href="./taiwan/" aria-haspopup="dialog">也想逛別的縣市？看全台地圖與人口 →</a></p><label class="lt-district-search">找街區或地標<input type="search" data-life-search placeholder="例如：七股、鐵道" autocomplete="off"></label>${groups}<p class="lt-directory-empty" hidden role="status">找不到這個街區或地標，試試行政區名。</p>`, 'districts');
+    openMini('選擇台南 37 區', `<p><a data-city-chapter="taiwan" href="./taiwan/" aria-haspopup="dialog">從台南往外走，讀全台風俗與時節 →</a></p><label class="lt-district-search">找街區或地標<input type="search" data-life-search placeholder="例如：七股、鐵道" autocomplete="off"></label>${groups}<p class="lt-directory-empty" hidden role="status">找不到這個街區或地標，試試行政區名。</p>`, 'districts');
   }
   function filterDistricts(query) {
     const terms = query.trim().replaceAll('台','臺').split(/\s+/).filter(Boolean);

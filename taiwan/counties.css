@@ -88,3 +88,48 @@ footer p {margin:4px 0;}
  .ledger ol {grid-template-columns:1fr;}
 }
 @media(max-width:370px){.national small{flex-basis:100%;} .bars .bar-label {display:grid;} }
+
+.culture-intro {align-items:center;gap:24px;}
+.culture-intro img {width:clamp(132px,20vw,218px);height:132px;object-fit:cover;object-position:50% 62%;border-radius:54% 50% 10px 10px;border:1px solid var(--line);}
+.quick-links,.county-actions {display:flex;flex-wrap:wrap;gap:4px 20px;}
+.quick-links a,.county-actions a {min-height:44px;display:inline-flex;align-items:center;font-weight:650;color:var(--teal);}
+.population-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.land.visited {fill:#8ebfb2;}
+.culture-sheet,.journey-sheet {margin:16px 0;padding:clamp(16px,3vw,30px);border:1px solid var(--line);border-radius:14px;background:#fffdf6;}
+.culture-sheet>h2,.journey-sheet>h2 {font:700 clamp(1.35rem,3vw,1.9rem)/1.35 "Noto Serif TC","Songti TC",serif;letter-spacing:.025em;}
+#traditions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:15px 24px;margin:16px 0 4px;}
+#traditions article {padding:10px 0 0;border-top:2px solid #bc9b70;}
+#traditions h3,.bulletin-note h3 {margin:5px 0 8px;font-size:1.13rem;line-height:1.45;}
+#traditions .when {color:#804b31;font-size:.88rem;font-weight:700;}
+#traditions article>a {display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;color:var(--teal);margin-right:12px;}
+.bulletin-note {background:#f1f0df;border-left:3px solid #a66442;padding:10px 15px;margin:12px 0;}
+.bulletin-note a {display:inline-flex;align-items:center;min-height:44px;}
+.bulletin-note small {color:var(--soft);margin-left:12px;}
+.journey-sheet {background:#e7efdf;border-color:#b8c9ac;}
+#next-stops,#season-stops {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:8px;margin:12px 0;}
+#next-stops button,#season-stops button {text-align:left;min-height:48px;border:1px solid #a5ba9d;border-radius:8px;background:#fffef6;padding:9px 12px;}
+#next-stops button:hover,#season-stops button:hover {background:#fff2ce;border-color:#91784e;}
+#next-stops strong,#next-stops span,#season-stops strong,#season-stops span {display:block;}
+#next-stops span,#season-stops span {font-size:.88rem;color:var(--soft);line-height:1.45;}
+#route-line {overflow-wrap:anywhere;margin:12px 0;font-weight:650;}
+#share-county,#copy-walk {border:0;border-radius:7px;padding:9px 16px;min-height:44px;font-weight:650;background:var(--ink);color:#fffdf3;}
+#share-panel {margin-top:16px;}
+#share-panel label,#share-panel input,#share-panel textarea {display:block;width:100%;font:inherit;}
+#share-panel label {margin-top:8px;font-weight:650;}
+#share-panel input,#share-panel textarea {background:#fffef8;border:1px solid #94ab98;padding:8px;border-radius:5px;color:var(--ink);}
+#share-panel textarea {resize:vertical;}
+#copy-walk {margin-top:10px;}
+#copy-status {margin-left:8px;}
+.season-browse>p {margin:6px 0 10px;color:var(--soft);}
+.season-browse label {display:flex;gap:10px;align-items:center;font-weight:650;}
+:is(#culture-guide,#season-browse,#traditions article,#culture-heading) {scroll-margin-top:10px;}
+@media(max-width:720px) {
+ .culture-intro {display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px;}
+ .culture-intro img {width:86px;height:105px;}
+ .culture-intro h1 {font-size:clamp(1.55rem,5.9vw,2.1rem);}
+ .culture-intro p {font-size:.94rem;}
+ .quick-links {gap:0 10px;}
+ .quick-links a {font-size:.83rem;}
+ .population-heading {display:block;}
+ #next-stops,#season-stops {grid-template-columns:repeat(2,minmax(0,1fr));}
+}

@@ -1,7 +1,7 @@
 import { createExperienceUI } from './experience-ui.js?v=24.0.0';
 import { createServiceHub } from './service-hub.js?v=11.0.0';
 import { createEnhancements } from './enhancements.js?v=27.0.0';
-import { connectActivities } from './city-activities.js?v=33.0.0';
+import { connectActivities } from './city-activities.js?v=34.0.0';
 import { lazyFeature } from './lazy-feature.js?v=13.0.0';
 import { createCityGuide } from './city-guide.js?v=25.0.0';
 import { lifeStops } from './district-tour-data.js?v=27.0.0';
@@ -115,7 +115,7 @@ updateCount();
 
 
 const entryParams=new URLSearchParams(location.search),entry=entryParams.get('start');
-const activities=connectActivities({onMission:id=>enhancements.showPersona(id),onStop:id=>showLifeTour(id,lifeEntry),onService:()=>serviceHub.open(),onFeedback:()=>enhancements.openFeedback(),onChecklist:openChecklist,onSeasons:()=>tainanExplorer.openTarget({tab:'seasons'}),onCulture:()=>cultureWalk.open({}),onBudget:showMarketBudget});
+const activities=connectActivities({onMission:id=>enhancements.showPersona(id),onStop:(id,arriveStreet=false)=>showLifeTour(id,lifeEntry,{arriveStreet}),onService:()=>serviceHub.open(),onFeedback:()=>enhancements.openFeedback(),onChecklist:openChecklist,onSeasons:()=>tainanExplorer.openTarget({tab:'seasons'}),onCulture:()=>cultureWalk.open({}),onBudget:showMarketBudget});
 async function showMarketBudget(trigger) {
   try {
     const {openMarketBudget}=await import('./market-budget.js?v=31.0.0');
@@ -130,7 +130,7 @@ async function showLifeTour(id, trigger, options = {}) {
   if (tourOpening) return;
   tourOpening = true;
   try {
-    const { openLifeTour } = await import('./life-tour.js?v=33.0.0');
+    const { openLifeTour } = await import('./life-tour.js?v=34.0.0');
     await openLifeTour(id, trigger, options);
   } catch (error) {
     console.error('台南街區載入失敗', error);
@@ -239,6 +239,11 @@ async function enterCity(){
   }
   if(entry==='life'||!entry){activities.openFromUrl(entryParams);return;}
   if(entry==='culture')cultureWalk.open({placeId:entryParams.get('place')});
+  else if(entry==='county-feedback'){
+    const {taiwanPopulation}=await import('./taiwan/taiwan-population.js');
+    const name=taiwanPopulation.counties.find(row=>row.name===entryParams.get('county'))?.name;
+    enhancements.openFeedback({scene:'general',persona:'none',contextLabel:name ? '台灣走讀｜'+name : '台灣走讀'});
+  }
   else if(entry==='residents')residentChat.open(entryParams.get('resident'));
   else if(entry==='tainan'){const districtId=entryParams.get('district');if(districtId)tainanExplorer.openTarget({districtId});else tainanExplorer.open();}
   else if(entry==='seasons'||entry==='events')tainanExplorer.openTarget({tab:'seasons',month:Number(entryParams.get('month')||0),seasonMode:entry});

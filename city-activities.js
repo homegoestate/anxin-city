@@ -33,11 +33,15 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
     const url=new URL(location.href);
     const entered=Boolean(id)&&!url.searchParams.has('chapter');
     url.searchParams.delete('chapter');url.searchParams.delete('chapterDistrict');url.searchParams.delete('chapterScene');
+    for (const key of ['chapterCounty','chapterCompare','chapterTrail']) url.searchParams.delete(key);
     if(id){
       url.searchParams.set('chapter',id);
       const district=src.searchParams.get('district'),scene=src.searchParams.get('scene');
       if(id==='atlas' && district)url.searchParams.set('chapterDistrict',district);
       if(id==='first-day' && scene)url.searchParams.set('chapterScene',scene);
+      if(id==='taiwan') for (const [key,param] of [['county','chapterCounty'],['compare','chapterCompare'],['trail','chapterTrail']]) {
+        if(src.searchParams.has(key))url.searchParams.set(param,src.searchParams.get(key));
+      }
     }
     if(entered)history.pushState(history.state,'',url);
     else history.replaceState(history.state,'',url);
@@ -53,6 +57,9 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
     if(id==='lantern')src.searchParams.set('inCity','1');
     const chapterFrame=document.createElement('iframe');
     frame=chapterFrame;frame.title=chapters[id].title;
+    if (id==='taiwan') frame.addEventListener('county-walk-location',()=>{
+      if (frame===chapterFrame && reader.open) setChapter(id,new URL(chapterFrame.contentWindow.location.href));
+    });
     reader.querySelector('#chapter-title').textContent=frame.title;
     reader.querySelector('[data-back]').textContent=opener?.closest('#population-guide[open]') ? '回到台南人口地圖' : opener?.closest('.lt-mini[open]') ? '回到街區選單' : '回到街上';
     frame.addEventListener('load',()=>{
@@ -64,13 +71,22 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
       doc.addEventListener('click',e=>{
         const link=e.target.closest('a[href]');
         if(!link||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.hasAttribute('download'))return;
+        if(link.hasAttribute('data-county-feedback'))return;
         const dest=new URL(link.href);
         if(dest.origin!==base.origin)return;
+        if(id==='taiwan' && dest.pathname===childUrl.pathname && dest.search===chapterFrame.contentWindow.location.search && dest.hash)return;
         const pathname=dest.pathname.replace(/index\.html$/,'');
         if(pathname===base.pathname){
           e.preventDefault();leaveReader();
           if(residents.some(([key])=>key===dest.searchParams.get('start')))onMission(dest.searchParams.get('start'));
-          else if(dest.searchParams.get('start')==='life'&&dest.searchParams.has('scene'))onStop(dest.searchParams.get('scene'));
+          else if(dest.searchParams.get('start')==='life'&&dest.searchParams.has('scene')){
+            if(id==='taiwan'){
+              opener=null;
+              document.querySelector('#population-guide[open]')?.close();
+              document.querySelector('#life-tour .lt-mini[open]')?.close();
+            }
+            onStop(dest.searchParams.get('scene'),dest.searchParams.get('arrive')==='street');
+          }
           return;
         }
         const next=Object.keys(chapters).find(key=>urls[key].pathname===pathname);
@@ -119,6 +135,9 @@ export function connectActivities({onMission,onStop,onService,onFeedback,onCheck
     if(!Object.hasOwn(chapters,id))return;
     const src=new URL(urls[id]);
     if(id==='atlas'&&params.get('chapterDistrict'))src.searchParams.set('district',params.get('chapterDistrict'));
+    if(id==='taiwan') for (const [key,param] of [['county','chapterCounty'],['compare','chapterCompare'],['trail','chapterTrail']]) {
+      if(params.has(param))src.searchParams.set(key,params.get(param));
+    }
     if(id==='first-day'&&params.get('chapterScene')){src.searchParams.set('walk','1');src.searchParams.set('scene',params.get('chapterScene'));src.hash='street';}
     openChapter(id,src.href);
   }

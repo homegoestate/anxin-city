@@ -7,16 +7,16 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>台灣縣市生活地圖｜宏國地政 × 易丞地政・不動產安心城</title>
-  <meta name="description" content="從台南出發，探索台灣 22 縣市與離島。比較同月戶籍人口，再選一個地方走走。">
+  <meta name="description" content="從台南街區向外走，到高雄、嘉義與全台 22 縣市讀地方風俗、查活動時節，分享自己的走讀路線。">
   <link rel="icon" href="../first-day/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./counties.css">
-  <script type="module" src="./counties.js"></script>
+  <link rel="stylesheet" href="./counties.css?v=34">
+  <script type="module" src="./counties.js?v=34"></script>
 </head>
 <body>
   <a class="skip" href="#county">跳至縣市選擇</a>
   <header class="mast"><div class="wrap"><a class="brand" href="../"><img alt="" src="../first-day/icon.svg" width="34" height="34"><span>不動產安心城<small>宏國地政 × 易丞地政</small></span></a><a href="../atlas/">台南 37 區圖鑑 ↗</a></div></header>
   <main class="wrap">
-    <div class="intro"><div><h1>台灣縣市生活地圖</h1><p>選一個縣市，看有多少人設籍在這裡，再找一站走走。</p></div><div class="national"><span>全台戶籍人口</span><strong id="total">讀取中…</strong><small id="period"></small></div></div>
+    <header class="intro culture-intro"><div><h1>從台南，走讀台灣</h1><p>小安從水仙宮市場出發。往南走高雄，往北走嘉義，沿著節令認識各地人的生活。</p><nav class="quick-links" aria-label="走讀方式"><a href="#culture-guide">讀這一站的風俗 ↓</a><a href="#season-browse">按季節找地方 ↓</a></nav></div><img src="../assets/market-arrival-mobile.webp" width="220" height="136" alt="安心城裡的台南水仙宮市場"></header>
     <noscript><p>互動地圖需要啟用 JavaScript。你也可以直接查看<a href="https://www.ris.gov.tw/app/portal/346">內政部戶政司人口統計</a>。</p></noscript>
     <div class="sheets">
       <section class="map-sheet" aria-labelledby="map-title">
@@ -31,10 +31,15 @@
         <div class="route"><span class="stop">走訪一站</span><span id="district"></span></div>
         <h3 id="place"></h3><p id="story"></p>
         <a class="source-link" id="place-source" target="_blank" rel="noopener noreferrer">看官方景點介紹 ↗</a>
+        <a class="walk" id="season-teaser" href="#culture-guide"></a>
         <a id="tainan-walk" class="walk" href="../atlas/">繼續探索台南 37 區 →</a>
       </article>
     </div>
-    <section class="compare" aria-labelledby="compare-title"><div><h2 id="compare-title">把兩個縣市放在一起看</h2><p>同一個月的戶籍人口，可以直接比較。</p></div>
+    <section class="culture-sheet" id="culture-guide" aria-labelledby="culture-heading"><h2 id="culture-heading" tabindex="-1">這一站的風俗與時節</h2><div id="traditions"></div><div id="bulletin"></div><div class="county-actions"><a id="calendar-link" target="_blank" rel="noopener noreferrer">查近期活動 ↗</a><a id="county-feedback" data-county-feedback target="_blank" rel="noopener noreferrer">補充在地線索 ↗</a></div></section>
+    <section class="journey-sheet" aria-labelledby="next-heading"><h2 id="next-heading"></h2><div id="next-stops"></div><p id="route-line"></p><button type="button" id="share-county" aria-expanded="false" aria-controls="share-panel">分享這趟走讀</button>
+      <div id="share-panel" hidden><label for="share-text">可以傳給朋友的走讀手記</label><textarea id="share-text" rows="7" readonly></textarea><label for="share-url">重新打開同一趟路線</label><input id="share-url" type="url" readonly><button id="copy-walk" type="button">複製手記與網址</button><span id="copy-status" role="status"></span></div></section>
+    <section class="culture-sheet season-browse" id="season-browse" aria-labelledby="season-heading"><h2 id="season-heading">按季節找下一站</h2><p>選一季，找一件當地人年年盼著的事。實際日期請看各地公告。</p><label>想在哪一季出發？<select id="walk-season"><option>春</option><option>夏</option><option>秋</option><option>冬</option><option>全年</option></select></label><div id="season-stops"></div></section>
+    <section class="compare" aria-labelledby="compare-title"><div class="population-heading"><div><h2 id="compare-title">把兩個縣市放在一起看</h2><p>同一個月的戶籍人口，可以直接比較。</p></div><div class="national"><span>全台戶籍人口</span><strong id="total">讀取中…</strong><small id="period"></small></div></div>
       <div class="fields"><label>探索縣市<select id="left"></select></label><label>比較縣市<select id="right"></select></label></div>
       <div class="bars" id="bars"></div><p id="difference"></p>
     </section>
