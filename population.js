@@ -1,6 +1,6 @@
 import { districtShapes, geometrySource } from './atlas/geometry.js';
 import { tainanDistricts } from './tainan-data.js';
-import { districtPopulation, populationDistricts, populationMeta } from './population-data.js?v=32.0.0';
+import { districtPopulation, populationDistricts, populationMeta } from './population-data.js?v=34.0.1';
 
 const fmt = n => n.toLocaleString('zh-TW');
 const byName = new Map(populationDistricts.map(row => [row.name, row]));
@@ -65,7 +65,7 @@ function sourceBlock() {
   return `<details class="pop-source"><summary>人口來源與圖資</summary>
     <p>統計採戶籍登記人口。行政區的日間人潮、人口密度與個別街廓的生活條件，需另外觀察。</p>
     <p>臺南市政府民政局提供，依政府資料開放授權條款第 1 版使用。查核日 ${populationMeta.checkedAt}。</p>
-    <p><a href="${populationMeta.sourceUrl}" target="_blank" rel="noopener">115 年 10 月現住人口統計表 ↗</a>
+    <p><a href="${populationMeta.sourceUrl}" target="_blank" rel="noopener">${populationMeta.periodLabel}現住人口統計 ↗</a>
     <a href="${populationMeta.districtSourceUrl}" target="_blank" rel="noopener">市府行政區域介紹 ↗</a></p>
     <p>${geometrySource.attribution} <a href="${geometrySource.licenseUrl}" target="_blank" rel="noopener">圖資授權 ↗</a></p>
   </details>`;

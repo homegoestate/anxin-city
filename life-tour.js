@@ -8,7 +8,7 @@ import { eventStatus, taiwanDate } from './seasons-state.js';
 import { neighborsFor } from './street-neighbors.js?v=29.0.0';
 import { projectLabels, wireMapLabels } from './map-labels.js?v=29.0.0';
 import { makeMarketStory, vendorCall } from './market-story.js?v=31.0.0';
-import { districtPopulation, populationMeta } from './population-data.js?v=32.0.0';
+import { districtPopulation, populationMeta } from './population-data.js?v=34.0.1';
 import { sceneryArt } from './scenery-profile.js?v=32.0.0';
 
 const stopById = new Map(lifeStops.map(stop => [stop.id, stop]));

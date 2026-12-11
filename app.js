@@ -130,7 +130,7 @@ async function showLifeTour(id, trigger, options = {}) {
   if (tourOpening) return;
   tourOpening = true;
   try {
-    const { openLifeTour } = await import('./life-tour.js?v=34.0.0');
+    const { openLifeTour } = await import('./life-tour.js?v=34.0.1');
     await openLifeTour(id, trigger, options);
   } catch (error) {
     console.error('台南街區載入失敗', error);
@@ -146,7 +146,7 @@ const streetTrigger = selector => document.querySelector('#life-tour[open] ' + s
 async function showDistrictGuide(kind, districtId, trigger) {
   try {
     if (kind === 'population') {
-      const {openPopulation} = await import('./population.js?v=33.0.0');
+      const {openPopulation} = await import('./population.js?v=34.0.1');
       openPopulation({
         districtId, trigger,
         onVisit: id => {
