@@ -1,5 +1,10 @@
 // Most recent manual review. Each record retains its own review date and sources.
-export const tainanUpdatesReviewedAt = "2026-12-07";
+export const tainanUpdatesReviewedAt = "2026-12-14";
+const crossingNotice = {
+  "title": "中西區公所轉知鐵道局｜青年路、大同路一段 141 巷平交道封閉時段與改道圖",
+  "url": "https://web.tainan.gov.tw/tnwcdo/News_Content.aspx?n=19944&s=8851337",
+  "date": "2026-12-11"
+};
 export const tainanUpdates = [
   {
     "id": "dongning-underpass-repair-202612",
@@ -7,17 +12,23 @@ export const tainanUpdates = [
     "kind": "development",
     "districtNames": ["東區"],
     "status": "公告封閉期間為 12/7–12/21",
-    "statusDetail": "工務局公告 2026/12/7 至 12/21 全段封閉，預計 15 天，修補反覆出現坑洞的路面並改善排水。",
-    "summary": "平常走東寧地下道通勤或接送的人，封閉期間可改走青年路或小東路，並預留繞行時間。",
-    "lifeQuestion": "平日上下班或接送時，從家裡改走青年路或小東路，哪條路較順？",
+    "statusDetail": "東寧地下道預定 2026/12/7 至 12/21 全段封閉搶修。原建議改道路線之一的青年路平交道，另因鐵路工程預定 12/18 22:00 至 12/19 17:00 封閉，這段時間請避開該平交道。",
+    "summary": "平常走東寧地下道的人，若原本打算改走青年路，兩處同時封閉時可先評估小東路，並依現場指引通行。",
+    "lifeQuestion": "週五深夜回家或週六接送，改走小東路需要多留多少時間？",
     "publishedAt": "2026-12-04",
     "effectiveAt": "2026-12-07",
-    "reviewedAt": "2026-12-07",
+    "reviewedAt": "2026-12-14",
     "sources": [
       {
         "title": "臺南市政府工務局｜東寧地下道封閉期間及替代道路",
         "url": "https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8850244",
         "date": "2026-12-04"
+      },
+      crossingNotice,
+      {
+        "title": "臺南市政府交通局｜東寧地下道施工與原改道路線圖",
+        "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=498f9003-6d49-46e3-b308-e34389bbb82f",
+        "date": "2026-12-07"
       },
       {
         "title": "臺南市政府工務局｜地下道清冊列東寧地下道位於東區東寧路",
@@ -37,13 +48,14 @@ export const tainanUpdates = [
       "仁德區"
     ],
     "status": "已通車",
-    "statusDetail": "2026/10/17第一階段通車、新臺南車站啟用；地面設施拆除、道路銜接與站區復舊仍分階段辦理。",
-    "summary": "搭車動線已轉入地下車站；沿線道路與地面空間的改善，仍要按各路段工程進度確認。",
+    "statusDetail": "2026/10/17 第一階段通車，新臺南車站啟用。林森站路段另有兩處平交道預定封閉。青年路為 12/18 22:00 至 12/19 17:00，大同路一段 141 巷為 12/19 08:00–17:00，後者如提早完工可提早開放。",
+    "summary": "依改道圖，青年路以北可走四維地下道，以南可走東門陸橋。大同路一段 141 巷可改走光華街鐵路橋或府連地下道。實際通行依現場指引。",
     "lifeQuestion": "從房屋走到目前可用的車站入口要多久？上下班及接送動線會不會遇到施工繞道？",
     "publishedAt": "2026-10-19",
     "effectiveAt": "2026-10-17",
-    "reviewedAt": "2026-10-25",
+    "reviewedAt": "2026-12-14",
     "sources": [
+      crossingNotice,
       {
         "title": "臺南市交通局｜10月19日公告確認第一階段於17日起正式通車",
         "url": "https://origin-www.tainan.gov.tw/News_Content.aspx?n=13370&s=8842529",
@@ -61,6 +73,25 @@ export const tainanUpdates = [
       }
     ],
     "caution": "第一階段通車不等於地面工程全部完成；新增車站、綠園道與道路開放須逐項查公告，不能直接推論房價。"
+  },
+  {
+    "id": "xinshi-sewer-phase1",
+    "title": "新市污水下水道・第一期",
+    "kind": "development",
+    "districtNames": ["新市區", "善化區", "安定區"],
+    "status": "第一期辦理測量與基本設計",
+    "statusDetail": "全案涵蓋新市、善化、安定都市計畫區及臺南園區特定區，排除科學園區範圍。第一期以新市分區為主，2026 年 10 月完成地質鑽探，規劃接管 2,750 戶，預計 2030 年底完成。",
+    "summary": "同一行政區的街道可能分在不同期。看房時可以先確認這條巷子的管線進度，再向屋主或管委會查詢這棟房子的接管狀況。",
+    "lifeQuestion": "房子在哪一期的服務範圍？有沒有這棟建物的接管紀錄？",
+    "publishedAt": "2026-12-07",
+    "effectiveAt": null,
+    "reviewedAt": "2026-12-14",
+    "sources": [{
+      "title": "臺南市政府水利局｜新市區污水下水道分期及設計進度（12/9 更新）",
+      "url": "https://www.tainan.gov.tw/News_Content.aspx?n=13371&s=8850864",
+      "date": "2026-12-07"
+    }],
+    "caution": "2030 年底是第一期預估時程。個別門牌能否接管、何時施工，仍須向水利局查證。"
   },
   {
     "id": "tainan-mrt-blue-phase1",

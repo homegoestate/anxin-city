@@ -1,4 +1,4 @@
-import { taiwanPopulation as data } from './taiwan-population.js';
+import { taiwanPopulation as data } from './taiwan-population.js?v=34.0.2';
 import { countyMap } from './county-shapes.js';
 import { countyPlaces } from './county-places.js';
 import { createWalk, loadTrail, nextTrail } from './culture-walk.js?v=34';
@@ -90,7 +90,7 @@ function render(writeUrl = true) {
   byId('selected-name').textContent = current;
   byId('selected-count').textContent = fmt.format(row.population);
   byId('map-selection').textContent = current + ' · ' + fmt.format(row.population) + ' 人';
-  byId('metrics').textContent = '占全台 ' + (row.population / data.total * 100).toFixed(2) + '%';
+  byId('metrics').textContent = byId('period').textContent + ' · 占全台 ' + (row.population / data.total * 100).toFixed(2) + '%';
   byId('number').textContent = '人口第 ' + row.rank + ' 名／22 縣市';
   byId('district').textContent = place.district;
   byId('place').textContent = place.place;
@@ -150,7 +150,7 @@ const [year,month] = data.month.split('-');
 byId('total').textContent = fmt.format(data.total) + ' 人';
 byId('period').textContent = year + ' 年 ' + Number(month) + ' 月底';
 byId('data-source').href = data.sourceUrl;
-byId('data-credit').textContent = data.sourceName + '，' + byId('period').textContent + '。';
+byId('data-credit').textContent = data.sourceName + '，' + byId('period').textContent + '。查核日期 ' + data.checkedAt + '。';
 byId('map-credit').append(countyMap.attribution + '　',creditLink('行政界圖資',countyMap.sourceUrl),' · ',creditLink('圖資授權',countyMap.licenseUrl));
 drawMap();
 const renderWalk = createWalk(chooseCounty);

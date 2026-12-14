@@ -2,7 +2,20 @@
 // 新增時須有當年度確定日期；已結束紀錄保留，由臺灣日期篩選狀態。
 // 日期範圍不保證每天有節目或開館；請一起呈現 dateLabel 與 caution。
 // 研究證據：work/seasons-v12/research/events.md；work/weekly-20261102；work/weekly-20261109；work/weekly-20261116。
-export const tainanEventsReviewedAt = '2026-12-07';
+export const tainanEventsReviewedAt = '2026-12-14';
+
+const christmasProgram = {
+  title: '臺南市政府觀光旅遊局｜兩區燈飾與報佳音場次（12/7 更新）',
+  url: 'https://www.twtainan.net/zh-tw/event/activitydetail/7632/',
+  publishedAt: '2026-11-20',
+  reviewedAt: '2026-12-14'
+};
+const heleTraffic = {
+  title: '臺南市政府交通局｜河樂燈區兩次交通管制時段與路段',
+  url: 'https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=92cde099-e31c-4c64-a498-1e87ac22cd67',
+  publishedAt: '2026-12-01',
+  reviewedAt: '2026-12-14'
+};
 
 const guanzilingLightsNotice = {
   title: '臺南市政府觀光旅遊局｜溫泉美食節落幕與部分燈飾續展公告',
@@ -12,6 +25,83 @@ const guanzilingLightsNotice = {
 };
 
 export const tainanEvents = [
+  {
+    id: 'xinying-lawn-concert-2026',
+    title: '新營・南瀛草地音樂會',
+    startDate: '2026-12-19',
+    endDate: '2026-12-19',
+    dateLabel: '2026/12/19（六）17:30–21:30',
+    venue: '新營區南瀛綠都心公園',
+    districtIds: ['xinying'],
+    category: 'art',
+    description: '趁天還亮，先到綠都心散步，再留在草地上聽歌。八三夭、許富凱、KEIKO、黃瑋昕等人輪番登台。這場屬於 2027 耶誕跨年系列，演出在 2026 年 12 月。',
+    caution: '12/18 20:00 至 12/19 24:00，新營中正路（民治路至綠川北街）靠公園側半幅管制，交叉路口 10 公尺內除外。',
+    source: {
+      title: '臺南市政府｜南瀛草地音樂會時間、場地與演出陣容',
+      url: 'https://www.tainan.gov.tw/news_content.aspx?n=13372&s=8850550',
+      publishedAt: '2026-12-08'
+    },
+    additionalSources: [{
+      title: '臺南市政府交通局｜新營中正路管制範圍',
+      url: 'https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=a1d17c55-93e7-45c3-abd4-6bbf8efb78ac&pageIndex=2',
+      publishedAt: '2026-12-04',
+      reviewedAt: '2026-12-14'
+    }],
+    reviewedAt: '2026-12-14'
+  },
+  {
+    id: 'east-goodbye-hello-2026',
+    title: '藝文不散場・《再排一次 Goodbye & Hello》',
+    startDate: '2026-12-19',
+    endDate: '2026-12-20',
+    dateLabel: '2026/12/19（六）20:40–21:40、12/20（日）09:00–10:00',
+    venue: '東區臺南文化中心假日廣場',
+    districtIds: ['east'],
+    category: 'art',
+    description: '如果觀眾席是一節車廂，下一站會是哪裡？跟著演員搭上一班想像中的列車，從一張椅子出發，聽文化中心四十二歲的故事。',
+    caution: '週六晚間、週日上午各一場。劇中的「文化中心站」是故事場景，觀眾請到假日廣場。',
+    source: {
+      title: '臺南市政府文化局｜《再排一次》兩場演出時間與地點',
+      url: 'https://culture.tainan.gov.tw/act_month/Details?Parser=99,5,44,,,,25600',
+      publishedAt: null
+    },
+    reviewedAt: '2026-12-14'
+  },
+  {
+    id: 'hele-christmas-eve-2026',
+    title: '河樂廣場・平安夜報佳音',
+    startDate: '2026-12-24',
+    endDate: '2026-12-24',
+    dateLabel: '2026/12/24（四）19:00–21:00',
+    venue: '中西區運河河樂燈區聖誕樹旁',
+    districtIds: ['west-central'],
+    category: 'festival',
+    description: '傍晚先沿運河看倒映在水面的燈光，晚上七點回到河樂廣場的聖誕樹旁聽報佳音。',
+    caution: '12/24 00:00–24:00 管制環河街（民生路二段至金華新路）及中正路南北側（環河街至金華路三段）。白天經過也請留意改道。',
+    source: christmasProgram,
+    additionalSources: [heleTraffic],
+    reviewedAt: '2026-12-14'
+  },
+  {
+    id: 'xinying-christmas-day-2026',
+    title: '新營・聖誕闖關、甜蜜市集與報佳音晚會',
+    startDate: '2026-12-25',
+    endDate: '2026-12-25',
+    dateLabel: '2026/12/25（五）14:00–20:00',
+    venue: '新營區新營文化中心廣場',
+    districtIds: ['xinying'],
+    category: 'festival',
+    description: '想帶孩子闖關，趁 14:00–17:00 來逛園遊會。甜蜜市集從 14:00 開到 20:00，報佳音晚會在 17:30–20:00 接棒。',
+    caution: '這場在新營文化中心廣場。12/19 草地音樂會在南瀛綠都心公園，兩場地點不同。',
+    source: christmasProgram,
+    additionalSources: [{
+      title: '臺南市政府觀光旅遊局｜新營點燈紀錄及兩地報佳音安排',
+      url: 'https://www.twtainan.net/zh-tw/event/newsdetail/8188/',
+      publishedAt: '2026-12-12',
+      reviewedAt: '2026-12-14'
+    }],
+    reviewedAt: '2026-12-14'
+  },
   {
     id: 'madou-mascots-2026-12-12',
     title: '2026 台南萌市力・萌力爭霸戰',
@@ -103,21 +193,11 @@ export const tainanEvents = [
     venue: '中西區運河河樂展區、新營文化中心與綠川廊道',
     districtIds: ['west-central', 'xinying'],
     category: 'festival',
-    description: '12/12（六）到新營文化中心廣場及綠川廊道，15:00–19:30 有聖誕市集，17:30–19:30 舉行點燈晚會。12/5 的民治市民廣場活動與 12/6 18:30–20:30 的中西區河樂點燈晚會均已結束。',
-    caution: '中西區河樂燈區交通管制分兩次。12/5 23:00 至 12/7 14:00 管制環河街（民生路二段至金華新路）、中正路南北側（環河街至金華路三段）及河中街。12/24 00:00–24:00 僅管制上述環河街與中正路路段。',
-    source: {
-      title: '臺南市政府觀光旅遊局｜聖誕燈區、新營市集與點燈晚會（12/1 更新）',
-      url: 'https://www.twtainan.net/zh-tw/event/activitydetail/7632/',
-      publishedAt: '2026-11-20',
-      reviewedAt: '2026-12-07'
-    },
-    additionalSources: [{
-      title: '臺南市政府交通局｜中西區河樂燈區兩次交通管制時段與路段',
-      url: 'https://traffic.tainan.gov.tw/Announcement/trafficcontrol?PageType=1&id=92cde099-e31c-4c64-a498-1e87ac22cd67',
-      publishedAt: '2026-12-01',
-      reviewedAt: '2026-12-07'
-    }],
-    reviewedAt: '2026-12-07'
+    description: '兩區每晚都有燈飾。從新營車站出發，可以先看站前圓環，再到文化中心沿綠川散步。12/5 民治、12/6 河樂與 12/12 新營文化中心的點燈活動均已結束。',
+    caution: '亮燈期間只有特定日子有節目。河樂燈區 12/24 00:00–24:00 管制環河街（民生路二段至金華新路）及中正路南北側（環河街至金華路三段）。',
+    source: christmasProgram,
+    additionalSources: [heleTraffic],
+    reviewedAt: '2026-12-14'
   },
   {
     id:'xigang-sesame-2026',title:'2026 臺南胡麻季・西港場',
