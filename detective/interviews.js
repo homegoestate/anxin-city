@@ -1,4 +1,6 @@
+import {frontierInterviews} from './frontier.js?v=37.0.0';
 export const interviews = {
+  ...frontierInterviews,
   fraud: {
     stop: 'shuixian-morning',
     speaker: '阿雯',

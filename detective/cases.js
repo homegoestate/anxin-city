@@ -1,3 +1,4 @@
+import {frontierCases} from './frontier.js?v=37.0.0';
 import {stories} from './stories.js';
 
 const fraud={
@@ -57,8 +58,8 @@ const price={
  ask:'同社區兩筆成交，一戶含車位、一戶沒有，能陪我核對可以比較的項目嗎？',tool:'map',
  source:{label:'內政部・實價登錄單價怎麼算',url:'https://lvr.land.moi.gov.tw/jsp/qa.jsp'}
 };
-const all=[fraud,parking,price,...stories];
-export const caseOrder=['fraud','parking','price','loan','heritage','lane','rooftop','gift'];
+const all=[fraud,parking,price,...stories,...frontierCases];
+export const caseOrder=['fraud','parking','price','loan','heritage','lane','rooftop','gift','mango','salt'];
 export const cases=caseOrder.map(id=>all.find(c=>c.id===id));
 export const matches=(item,picks)=>picks.length===2 && item.pair.every(i=>picks.includes(i));
 export const tools=['map','loan','property','inheritance'];

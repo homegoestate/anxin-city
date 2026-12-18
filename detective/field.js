@@ -1,5 +1,5 @@
-import { cases } from './cases.js';
-import { interviews } from './interviews.js?v=36.0.0';
+import { cases } from './cases.js?v=37.0.0';
+import { interviews } from './interviews.js?v=37.0.0';
 import { districtShapes } from '../atlas/geometry.js';
 import { lifeStops } from '../district-tour-data.js?v=27.0.0';
 
@@ -13,10 +13,10 @@ export const fieldRoute=id=>id==='map'||destinations.some(s=>'map-'+s===id)||!!w
 const letters='ABC';
 const lane='../first-day/lantern/assets/';
 const stopLink=s=>'../?start=life&scene='+s+'&arrive=street';
-const labelOffsets=[[-35,-65],[-84,21],[51,30],[53,-38],[10,-53]];
+const labelOffsets=[[-35,-65],[-84,21],[51,30],[53,-38],[10,-65],[-32,-46],[52,33]];
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 
-export function mountField(app,{done,img,showFind,assign,complete}){
+export function mountField(app,{done,archive,img,showFind,assign,complete}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let paused=reduced.matches, disposed=false, world, mode='loading', route, current, area, phase, position;
   let found, asked, lastReply, pins=[], markers=[], timer, sequence=0;
@@ -106,8 +106,8 @@ export function mountField(app,{done,img,showFind,assign,complete}){
     if(disposed||mode!=='illustrated')return;
     if(phase==='map'){
       const w=stage.clientWidth,h=stage.clientHeight;
-      const width=Math.min(w/340,h/245);
-      const dx=w/2-215*width,dy=h*.5-447*width;
+      const width=Math.min(w/431,h/472);
+      const dx=w/2-255*width,dy=h*.5-342*width;
       poster.innerHTML=`<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${dx} ${dy}) scale(${width})">
       ${districtShapes.map((d,i)=>`<path d="${d.path}" stroke="#86957b" stroke-width=".8" fill="${cases.some(c=>c.district===d.name)?'#f4c775':['#ccd7b3','#b5cc9e','#e8dbac'][i%3]}"/>`).join('')}</g></svg>`;
       placePins(destinations.map(id=>{const d=districtShapes.find(d=>d.name===district(id));return {id,x:dx+d.x*width,y:dy+d.y*width,visible:true}}));
@@ -139,7 +139,8 @@ export function mountField(app,{done,img,showFind,assign,complete}){
     }
     area=id;
     for(const p of pins)p.button.setAttribute('aria-pressed',String(p.id===id));
-    panel(`<div class="field-strip"><small>小安的辦案地圖</small><b>已破 ${cases.filter(c=>done.has(c.id)).length} / 8</b></div>
+    panel(`<div class="field-strip"><small>小安的辦案地圖</small><b>已破 ${cases.filter(c=>done.has(c.id)).length} / ${cases.length}</b></div>
+      <a href="#passport" class="field-book">辦案護照　${archive.book.rank} · ${archive.book.stamps.length}/7 章 →</a>
       <h1>今天去哪裡接案？</h1>
       <div class="zone-list">${destinations.map(s=>`<button data-zone="${s}" aria-pressed="${id===s}">${shortName(s)}</button>`).join('')}</div>
       <div class="jobs">${at(id).map(c=>`<a href="#walk-${c.id}"><img alt="" src="${img(c)}"><div><small>${done.has(c.id)?'✓ 已破案 · ':''}${interviews[c.id].speaker}・${c.place}</small><strong>${c.title}</strong></div><b>出發<br>→</b></a>`).join('')}</div>
@@ -210,7 +211,7 @@ export function mountField(app,{done,img,showFind,assign,complete}){
     clearPins();tell('');poster.replaceChildren();
     if(!c){
       phase='map';current=null;
-      const start=destinations.find(s=>'map-'+s===route)||stopOf(cases.find(c=>!done.has(c.id))||cases[0]);
+      const start=destinations.find(s=>'map-'+s===route)||stopOf(archive.book.next||cases[0]);
       area=start;pinSet();neighborhood(area);
       if(world)world.focusRegion(destinations);
       else illustrated();

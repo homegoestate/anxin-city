@@ -37,6 +37,10 @@
 .field-row{margin-top:10px}
 .field-strip,.casebook small,.field-strip a{color:#904123;font-weight:700;font-size:14px;line-height:1.5}
 .field-strip b{background:#e8eedc;color:#225448;padding:4px 9px;border-radius:15px}
+.field-book{display:flex;align-items:center;justify-content:center;border:1px solid #c2b08a;background:#f5ecd3;border-radius:10px;min-height:44px;margin:9px 0;text-decoration:none;color:#613720;font-weight:700;font-size:14px}
+.casebook .zone-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.casebook .zone-list button{min-height:44px;padding:5px}
+@media(min-width:410px) and (max-width:690px){.casebook .zone-list{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .zone-list button,.field-ask button,.found-row button{flex:1;border:1px solid #b9c5b3;background:#fffff8;border-radius:10px;padding:9px 2px;line-height:1.5;min-height:46px;font-size:15px;font-weight:700}
 .zone-list [aria-pressed=true],.field-ask [aria-pressed=true]{color:white;background:#16554a;border-color:#16554a}
 .jobs{display:grid;gap:12px;margin-top:18px}
