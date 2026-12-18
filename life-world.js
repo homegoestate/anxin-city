@@ -10,6 +10,7 @@ import { makeDistrictMiniature } from './district-miniatures.js?v=27.0.0';
 import { makeStreetNeighborhood, marketVendorAt, planWalk, walkablePoint } from './street-scenery.js?v=32.0.0';
 import { dressMarketScene } from './market-craft.js?v=31.0.0';
 import { mountStreetHorizon, streetLighting } from './street-horizon.js?v=32.0.0';
+import { makeEvidence } from './detective/props.js';
 
 // SVG label points are inside their districts. The small southern districts use
 // two other interior points so their neighbouring scenes can sit side by side.
@@ -275,7 +276,7 @@ function disposeObjects(group) {
   for(const material of materials) material.dispose();
 }
 
-export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError,onResident,onExit,onMarketVendor,initialStreet=null}) {
+export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError,onResident,onExit,onMarketVendor,onFieldPoints,onInspect,initialStreet=null}) {
   const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   renderer.setClearColor(0x56969a);
@@ -351,6 +352,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
   let width=1,height=1,span=100,frame=0,previous=0,intersecting=true,covered=false,disposed=false,dirty=true;
   let stroll=null,motion=null,selected=null,gesture=null,multitouch=false;
+  let field=null;
   let streetPlace=null,crowd=null,crowdPlace=null,paused=reduced.matches,ambientTime=0,timer=0,conversation=null;
   const touching=new Set();
   const overviewAim=new THREE.Vector3(0,.22,0),overviewOffset=new THREE.Vector3(0,100,82);
@@ -425,8 +427,19 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     streetLens.lookAt(controls.target);streetLens.updateMatrixWorld();
     return streetLens;
   }
+  function renderFrame(){
+    const lens=renderCamera();
+    renderer.render(scene,lens);
+    if(!streetPlace||!onFieldPoints)return;
+    const rows=field?.items.map(({mesh,anchor,index})=>{
+      const v=anchor.clone().applyMatrix4(mesh.matrixWorld).project(lens);
+      const x=(v.x+1)*width/2,y=(1-v.y)*height/2;
+      return {index,x,y,visible:v.z>-1&&v.z<1&&x>=0&&x<=width&&y>=0&&y<=height};
+    });
+    onFieldPoints(rows||[]);
+  }
   function draw(){
-    renderer.render(scene,renderCamera());
+    renderFrame();
     if(dirty) labels();
     dirty=false;
   }
@@ -443,6 +456,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   function setStage(place){
     if(place===streetPlace) return;
     const former=streetPlace;stroll=null;
+    clearEvidence();
     horizon?.dispose();horizon=null;
     if(former){
       if(restoreSurfaces){restoreSurfaces();restoreSurfaces=null;vendors=[];}
@@ -509,6 +523,47 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     player.root.rotation.y=.34;
     idlePose(player,0);
   }
+  function clearEvidence(){
+    if(!field)return;
+    if(stroll?.evidence)stroll=null;
+    field.root.removeFromParent();
+    disposeObjects(field.root);
+    for(const sign of field.signs)sign.visible=true;
+    field=null;
+    if(!disposed)onFieldPoints?.([]);
+  }
+  function setEvidence(kinds=[]){
+    if(disposed||!streetPlace)return false;
+    clearEvidence();
+    // Release the resident, keeping the player's actual pose and location.
+    stroll=null;motion=null;conversation=null;controls.enabled=true;crowd.hold(null);
+    idlePose(player,0);
+    if(kinds.length){
+      const kit=createModelKit(),root=new THREE.Group();
+      const items=kinds.slice(0,3).map((kind,i)=>makeEvidence(kit,kind,i));
+      kit.releaseSources();
+      for(const item of items)root.add(item.mesh);
+      const signs=onExit?[]:streetPlace.detail.children.filter(o=>o.visible&&o.userData.exitId);
+      for(const sign of signs)sign.visible=false;
+      streetPlace.root.add(root);
+      field={root,items,signs};
+    }
+    previous=0;invalidate();return true;
+  }
+  function inspectEvidence(item){
+    if(disposed||field?.items[item.index]!==item)return;
+    player.root.rotation.y=item.face;
+    idlePose(player,0);invalidate();
+    onInspect?.(item.index);
+  }
+  function walkToEvidence(index){
+    const item=field?.items[index];
+    if(disposed||!Number.isInteger(index)||!item||!streetPlace||motion)return false;
+    if(stroll?.evidence===item)return true;
+    conversation=null;crowd.hold(null);
+    beginStroll(item.to,null,item);
+    return true;
+  }
   function guestAt(place,key){
     return key==='resident' ? place.resident.root : crowd.actor(key);
   }
@@ -537,6 +592,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     previous=now;
     const animated=ambientActive();
     if(stroll)advanceStroll(dt);
+    if(disposed)return;
     if(animated){
       const elapsed=Math.min(dt,220)/1000;
       ambientTime+=elapsed;
@@ -704,15 +760,21 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     if(!hit) return;
     let obj=hit.object,guest=null,exit=null,vendor=null,overviewGuest=false;
     while(obj){
+      if(obj.userData.evidenceIndex!=null){walkToEvidence(obj.userData.evidenceIndex);return;}
       guest ||= obj.userData.guestKey;exit ||= obj.userData.exitId;vendor ||= obj.userData.marketVendor;overviewGuest ||= !!obj.userData.overviewWalker;
       if(obj.userData.stopId)break;
       obj=obj.parent;
     }
+    if(stroll?.evidence)return;
     if(exit&&streetPlace){walkToExit(exit);return;}
     if((guest||overviewGuest)&&obj&&onResident){onResident(obj.userData.stopId,guest||'resident');return;}
     if(streetPlace){
       if(!motion&&!conversation){
         const local=streetPlace.root.worldToLocal(hit.point.clone());
+        if(field&&local.y<.30){
+          const nearby=field.items.find(({mesh})=>Math.hypot(mesh.position.x-local.x,mesh.position.z-local.z)<.78);
+          if(nearby){walkToEvidence(nearby.index);return;}
+        }
         if(streetPlace.id==='shuixian-morning'&&onMarketVendor){
           const stall=vendor||marketVendorAt(local);
           if(stall){onMarketVendor(stall);return;}
@@ -736,10 +798,19 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     player.root.position.copy(endpoint(place,lerp(a[0],b[0],t),.153,lerp(a[1],b[1],t)));
     player.root.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);stepPose(player,distance*5.7);
   }
-  function beginStroll(to,exitId=null){
-    const place=streetPlace,from=place.root.worldToLocal(player.root.position.clone()),route=measuredWalk([from.x,from.z],to);
-    if(route.path.length<2){if(exitId)onExit?.(exitId);return;}
-    stroll={place,route,elapsed:0,duration:Math.max(320,Math.min(exitId?1450:3100,route.distance*330)),exitId};
+  function beginStroll(to,exitId=null,evidence=null){
+    const place=streetPlace,from=place.root.worldToLocal(player.root.position.clone());
+    // planWalk snaps to a road centreline, even when already beside the item.
+    if(evidence&&Math.hypot(from.x-to[0],from.z-to[1])<.05){
+      stroll=null;inspectEvidence(evidence);return;
+    }
+    const route=measuredWalk([from.x,from.z],to);
+    if(route.path.length<2){
+      if(evidence){stroll=null;inspectEvidence(evidence);}
+      else if(exitId)onExit?.(exitId);
+      return;
+    }
+    stroll={place,route,elapsed:0,duration:Math.max(320,Math.min(exitId?1450:3100,route.distance*330)),exitId,evidence};
     if(reduced.matches||paused)advanceStroll(stroll.duration);
     previous=0;invalidate();
   }
@@ -751,7 +822,8 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     placeWalker(s.place,s.route,fraction);
     if(fraction>=1){
       stroll=null;idlePose(player,0);dirty=true;
-      if(s.exitId)onExit?.(s.exitId);
+      if(s.evidence)inspectEvidence(s.evidence);
+      else if(s.exitId)onExit?.(s.exitId);
     }
   }
   function walkToExit(id){
@@ -835,7 +907,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   }
   function destroy(){
     if(disposed) return;
-    disposed=true; motion=null; cancelAnimationFrame(frame);clearTimeout(timer);
+    disposed=true; motion=null;stroll=null;clearEvidence();cancelAnimationFrame(frame);clearTimeout(timer);
     horizon?.dispose();horizon=null;
     restoreSurfaces?.();restoreSurfaces=null;
     portraits.clear();crowd?.dispose();for(const sky of skies.values())sky.dispose();reduced.removeEventListener('change',syncMotionPreference);
@@ -854,7 +926,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   else { placeView(overviewAim,overviewOffset,viewSpan(null));lightAt(overviewAim,72);invalidate(); }
   function captureFrame(){
     if(disposed) return null;
-    renderer.render(scene,renderCamera());return canvas;
+    renderFrame();return canvas;
   }
-  return {walkTo,walkToExit,overview,focusRegion,zoomOverview,street,setPaused,captureFrame,portraitFor,destroy};
+  return {walkTo,walkToExit,setEvidence,walkToEvidence,overview,focusRegion,zoomOverview,street,setPaused,captureFrame,portraitFor,destroy};
 }

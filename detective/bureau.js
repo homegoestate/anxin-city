@@ -1,6 +1,8 @@
 import { cases, progress, matches } from './cases.js';
 import { mountLife } from './life.js';
 import { mountPair } from './pair.js';
+import { interviews } from './interviews.js?v=36.0.0';
+import { fieldRoute, mountField } from './field.js?v=36.0.0';
 import { companionTools } from '../tool-routes.js';
 import { lineMessage, lineProfile, officialLine, officialWebsite } from '../service-hub.js';
 
@@ -51,7 +53,8 @@ function home(){
    <div class="invitation"><div class="eyebrow">臺南市　✦　八件委託</div>
    <h1><span>楊代書的</span>不動產偵探社</h1>
    <p>${!num?'阿雯的尾款就要匯出，手機卻跳出一句<br>「帳號換了！」你會先查哪兩樣東西？':next?'下一件委託來自'+entry.district+'。<br>'+entry.title:'八件委託都解開了。<br>換個決定，看看故事會走到哪裡？'}</p>
-   <a class="act gold" href="#${entry.id}">${!num?'接下第一案':next?'繼續辦案':'重玩第一案'}　→</a>
+   <div class="visit-actions"><a class="act visit-map" href="#map">和小安上街查案　→</a>
+   <a class="act gold" href="#${entry.id}">桌上辦案</a></div>
    </div>
   </section>
   <div class="sidegames">
@@ -62,7 +65,7 @@ function home(){
   <div class="folders">${cases.map(c=>`<a class="folder" href="#${c.id}"><div><img loading="lazy" src="${img(c)}" alt=""><span>${c.district}</span>${done.has(c.id)?'<b>已破案</b>':''}</div><small>案件　${no(c)}</small><strong>${c.title}</strong></a>`).join('')}</div></section>
   ${toolBar()}`;
 }
-let item, picks, peeked;
+let item, picks, peeked, field, onSite=false;
 const cover=(step)=>`<div class="case-head"><img src="${img(item)}" alt=""><div><small>案件 ${no(item)}　 /　${item.district}・${item.place}</small><h1>${item.title}</h1></div></div>
 <ol class="steps">${['找物證','做決定','看解答'].map((s,i)=>`<li ${step===i?'aria-current="step"':''}>${i<step?'✓':'0'+(i+1)}　${s}</li>`).join('')}</ol>`;
 const letters=['A','B','C'];
@@ -83,6 +86,17 @@ function exhibit(c) {
     'rooftop-photo':`<rect width="320" height="132" fill="#e6cfae"/><path d="M0 110H320V132H0Z" fill="#b78058"/><rect x="66" y="10" width="88" height="58" fill="#acdbea" stroke="#386d9e" stroke-width="6"/><path d="M110 10V70M66 39H154" stroke="#386d9e" stroke-width="4"/><rect x="31" y="78" width="157" height="37" rx="6" fill="#765239"/><rect x="32" y="74" width="155" height="25" rx="7" fill="#789777"/><rect x="41" y="70" width="38" height="16" rx="7" fill="white"/><rect x="204" y="17" width="94" height="98" rx="6" fill="#956344"/><path d="M251 17V115" stroke="#553121" stroke-width="3"/><rect x="188" y="24" width="110" height="28" fill="#ffefcf"/><text x="243" y="45">小兒子房</text>`
   }[item.id+'-'+c.kind];
   return art?`<svg class="drawing" viewBox="0 0 320 132" text-anchor="middle" aria-hidden="true">${art}</svg>`:'';
+}
+function showFind(c,i,finished){
+  const evidence=c.clues[i];
+  modal.innerHTML=`<div class="modal-head"><small>現場發現　${letters[i]}　/　${c.district}</small><button data-close aria-label="收起物證">×</button></div>
+    <h2 id="clue-title">${evidence.title}</h2>${exhibit(evidence)}${detail(evidence)}
+    <div class="tip"><img src="${lane}xiaoan-calm.webp" alt="小安"><p>${interviews[c.id].found[i]}</p></div>
+    <div class="actions"><button class="act" data-take>收進小安的筆記　✓</button></div>`;
+  modal.querySelectorAll('button').forEach(btn=>btn.onclick=()=>modal.close());
+  modal.addEventListener('close',finished,{once:true});
+  modal.showModal();
+  modal.scrollTop=0;
 }
 function inspect(i){
   const c=item.clues[i], selected=picks.includes(i);
@@ -109,14 +123,14 @@ function inspect(i){
 function investigate(){
   const ready=picks.length===2;
   app.innerHTML=`<article class="filecase">${cover(0)}
-  <p class="lead">${item.lead}</p>
+  ${onSite?'<p class="lead">三件物證都找到了。把最有關係的兩件放在一起，看看哪裡不對。</p>':`<a class="join-street" href="#walk-${item.id}">去${item.district}現場，和${interviews[item.id].speaker}聊聊 →</a><p class="lead">${item.lead}</p>`}
   <div class="felt"><h2>${item.task}</h2><p>點開物證，選兩件放入比對。</p>
     <div class="objects">${item.clues.map((c,i)=>`<button data-open="${i}" aria-pressed="${picks.includes(i)}">${prop(c)}<strong>${letters[i]} · ${c.title}</strong><small>${picks.includes(i)?'✓ 已放入':peeked.has(i)?'再查看':'放大看'}</small></button>`).join('')}</div>
   </div>
   <div class="compare"><h2>比對桌　${picks.length} / 2</h2><button class="act" data-check ${ready?'':'disabled'}>比對線索　→</button></div>
   <div role="status" class="hint"></div>
   <div class="papers">${cards()}</div>
-  <a class="plain" href="#home">← 換一件委託</a></article>`;
+  <a class="plain" href="${onSite?'#map':'#home'}">← 換一件委託</a></article>`;
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>inspect(+b.dataset.open));
   app.querySelector('[data-check]').onclick=()=>{
     if(matches(item,picks)) return decide();
@@ -156,6 +170,8 @@ function solved(){
   const msg=`您好，我在安心城玩了「${item.title}」。${item.ask}`;
   app.innerHTML=`<article class="filecase">${cover(2)}
   <div class="insight success"><b>破案！</b><p>${item.choices[item.correct].feedback}</p></div>
+  <aside class="yang-note"><img src="${lane}yang-calm.webp" alt=""><div><b>楊代書・現場解說</b><p>${interviews[item.id].debrief}</p></div></aside>
+  <a href="#map" class="join-street">回台南地圖，找下一件委託 →</a>
   <section class="agency"><div class="tip"><img src="${lane}yang-happy.webp" alt="楊代書"><div><small>宏國地政 × 易丞地政</small><h2>如果你來問，我們會怎麼查？</h2></div></div>
   <p>勾選想帶去問的項目，下面的提問會跟著改。</p>
   ${item.office.map((s,i)=>`<label><input type="checkbox" data-step="${i}"><span>${s}</span></label>`).join('')}
@@ -169,7 +185,7 @@ function solved(){
   ${item.id==='parking'?'<a href="../first-day/handover/">跟小安到地下室點交 →</a>':''}
   ${item.id==='fraud'?external('https://165.npa.gov.tw/','165 全民防騙網'):external(tool.url,tool.name)}
   ${item.id==='gift'?'<small>傳承工具可試算遺產稅，生前贈與要另外核對。</small>':''}</div>
-  <div class="actions"><a class="act" href="#${next?next.id:'pair'}">${next?'下一案・'+next.title:'八案完成！挑戰雙人默契'} →</a>
+  <div class="actions"><a class="act" href="#${next?(onSite?'walk-':'')+next.id:'pair'}">${next?'下一案・'+next.title:'八案完成！挑戰雙人默契'} →</a>
   <button class="plain" data-again>↶ 重玩本案</button><button class="plain" data-share>複製案件網址</button></div>
   </article>${toolBar()}`;
   const checks=[...app.querySelectorAll('[data-step]')];
@@ -186,6 +202,17 @@ function solved(){
 function route(){
   if(modal.open) modal.close();
   const id=location.hash.slice(1);
+  onSite=fieldRoute(id);
+  if(onSite){
+    document.querySelector('#desk-link').hidden=false;
+    document.title='小安的台南辦案地圖｜楊代書的不動產偵探社';
+    if(!field) field=mountField(app,{done,img,showFind,assign(c){item=c},complete(c){
+      field.destroy();field=null;
+      item=c;picks=[];peeked=new Set([0,1,2]);investigate();focusPage();
+    }});
+    field.navigate(id);focusPage();return;
+  }
+  field?.destroy();field=null;
   item=cases.find(c=>c.id===id);
   const sub=id==='life'||id==='pair';
   document.querySelector('#desk-link').hidden=!item&&!sub;

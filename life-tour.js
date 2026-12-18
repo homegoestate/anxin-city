@@ -368,13 +368,22 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
       invite.innerHTML = `<div class="lt-overview-invite"><button type="button" class="lt-arrival-ticket" data-life-enter>
         <img class="lt-arrival-print" src="./assets/market-arrival-mobile.webp" width="72" height="72" alt="">
         <span class="lt-arrival-place"><small>散步第一站 · 中西區</small><strong>水仙宮市場</strong><span>陪阿雯買晚餐的菜。</span></span>
-        <span class="lt-arrival-stub">出發 ${icon('arrow')}</span></button></div>`;
+        <span class="lt-arrival-stub">出發 ${icon('arrow')}</span></button>
+        <a class="lt-field-link" href="./detective/#map">陪小安<br>查案 →</a></div>`;
       return;
     }
     if (stop.id === marketId) talk.before(invite);
     else stage.querySelector('.lt-map-caption').before(invite);
     const card = encounters[stop.id];
     invite.innerHTML = `<article class="lt-ticket" style="${cardStyle(card)}"><div class="lt-ticket-head"><div><p class="lt-loc">${icon('pin')}${escape(stop.name)} · ${locationLabel(stop)}</p><h2>${escape(card.title)}</h2></div>${emblem(card)}</div><p class="lt-teaser">${escape(card.teaser)}</p><div class="lt-ticket-actions"><button type="button" data-life-invite>${escape(card.invite)} ${icon('arrow')}</button><button type="button" data-life-people aria-haspopup="dialog">${icon('people')} 街上有誰</button></div></article>`;
+    const fieldDistricts = ['shuixian-morning','anping-afternoon','east-morning','guiren-morning','xinhua-morning'];
+    if(fieldDistricts.includes(stop.id)) {
+      const link = document.createElement('a');
+      link.className = 'lt-field-link';
+      link.href = './detective/#map-' + stop.id;
+      link.textContent = '和小安在' + stop.name + '接案 →';
+      invite.querySelector('.lt-ticket-actions').after(link);
+    }
     const entry = marketStory.entry(stop.id,true);
     if (entry) invite.querySelector('.lt-ticket-actions').insertAdjacentHTML(stop.id === marketId ? 'afterend' : 'beforebegin',entry);
   }
@@ -659,7 +668,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   dialog.querySelector('#lt-title').focus({preventScroll:true});
   if (selected && resumePanel === selected && marketStory.phase() !== 'idle') marketStory.handle('resume');
   try {
-    const {createLifeWorld} = await import('./life-world.js?v=32.0.0');
+    const {createLifeWorld} = await import('./life-world.js?v=36.0.0');
     if (disposed) return;
     const initialStreet = dialog.dataset.view === 'street' ? selected : null;
     const created = await createLifeWorld({canvas,initialStreet,onChoose:id => street(id,true),onExit:id => travelTo(id),onMarketVendor:key => marketStory.openVendor(key),onResident:(id,key) => {
