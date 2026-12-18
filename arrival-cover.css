@@ -224,6 +224,14 @@ html[data-city-entry="cover"] #arrival-cover::before {
   height: 21px;
 }
 
+.arrival-choices .arrival-detective {
+  grid-column: 1 / -1;
+  color: #fff7e5;
+  background: #15554d;
+  border: 1px solid #e6cc98;
+}
+.arrival-choices .arrival-detective:is(:hover, :focus-visible) { background: #226b5e; }
+
 .arrival-choices .arrival-assess {
   grid-column: 1 / -1;
   justify-content: space-between;
@@ -303,6 +311,19 @@ html[data-city-entry="cover"] #arrival-cover::before {
   html[data-city-entry="cover"] #arrival-cover { --arrival-inset: 16px; }
   .arrival-choices a { padding-inline: 10px; }
   .arrival-invitation { font-size: 14px; }
+}
+
+@media (max-width: 390px) and (orientation: portrait) {
+  .arrival-header { gap: 6px; }
+  .arrival-brand { gap: 5px; }
+  .arrival-emblem { width: 31px; height: 31px; }
+  .arrival-brand strong { font-size: 14px; letter-spacing: .07em; }
+  .arrival-brand span { font-size: 10px; letter-spacing: .04em; }
+  .arrival-country { font-size: 13px; padding-inline: 9px; }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .arrival-scene { padding-top: 237px; }
+  html[data-city-entry="cover"] #arrival-cover::before { height: 460px; }
 }
 
 @media (max-height: 540px) and (orientation: landscape) {

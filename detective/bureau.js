@@ -1,0 +1,205 @@
+import { cases, progress, matches } from './cases.js';
+import { mountLife } from './life.js';
+import { mountPair } from './pair.js';
+import { companionTools } from '../tool-routes.js';
+import { lineMessage, lineProfile, officialLine, officialWebsite } from '../service-hub.js';
+
+const app=document.querySelector('#app'), modal=document.querySelector('#evidence');
+const key='anxin.detective.completed.v1';
+let durable=true, done=progress(null);
+try {done=progress(localStorage.getItem(key))} catch {durable=false}
+function save(id) {
+  done.add(id);
+  if(durable) try {
+    for(const value of progress(localStorage.getItem(key))) done.add(value);
+    localStorage.setItem(key,JSON.stringify([...done]));
+  } catch {durable=false}
+  saveNote();
+}
+function saveNote() {
+  document.querySelector('#save-note').textContent=durable?
+    '偵探社只在此瀏覽器記下完成章。雙人答案與試住輸入不會寫進紀錄。':
+    '目前無法使用本機儲存。完成章只保留到關閉或重新整理本頁。';
+}
+const lane='../first-day/lantern/assets/';
+const pictures=['assets/market-story','first-day/handover/garage','first-day/daylife-morning','assets/anping-story','fucheng/assets/shennong','first-day/daylife-afternoon','first-day/daylife-evening','fucheng/assets/south-gate'];
+const districts={'中西區':'west-central','安平區':'anping','東區':'east','歸仁區':'guiren','新化區':'xinhua'};
+const tools={map:{name:'台南房產地圖',url:officialWebsite+'tainan-map/'},...companionTools};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const external=(url,label,css='')=>`<a class="${css}" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
+const no=c=>String(cases.indexOf(c)+1).padStart(2,'0');
+const img=c=>`../${pictures[cases.indexOf(c)]}.webp`;
+function toolBar(){
+  return `<section class="toolbox"><h2>帶著問題，繼續查</h2><div>
+  <a href="../?start=assess">買房評估 →</a>${Object.values(tools).map(t=>external(t.url,t.name)).join('')}
+  <a href="../?view=city">安心城人生任務 →</a>${external(officialWebsite,'兩所官網')}</div>
+  <small>房貸與賣屋工具沿用 LINE 好友驗證。試算請另行填寫，遊戲資料不會帶過去。</small></section>`;
+}
+function focusPage(){
+  app.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function go(id){
+  if(location.hash==='#'+id) route();
+  else location.hash=id;
+}
+function home(){
+  const next=cases.find(c=>!done.has(c.id)), num=cases.filter(c=>done.has(c.id)).length;
+  const entry=next||cases[0];
+  app.innerHTML=`<section class="poster">
+   <div class="cast" aria-hidden="true"><img src="${lane}xiaoan-happy.webp" alt=""><img src="${lane}yang-happy.webp" alt=""></div>
+   <div class="invitation"><div class="eyebrow">臺南市　✦　八件委託</div>
+   <h1><span>楊代書的</span>不動產偵探社</h1>
+   <p>${!num?'阿雯的尾款就要匯出，手機卻跳出一句<br>「帳號換了！」你會先查哪兩樣東西？':next?'下一件委託來自'+entry.district+'。<br>'+entry.title:'八件委託都解開了。<br>換個決定，看看故事會走到哪裡？'}</p>
+   <a class="act gold" href="#${entry.id}">${!num?'接下第一案':next?'繼續辦案':'重玩第一案'}　→</a>
+   </div>
+  </section>
+  <div class="sidegames">
+   <a href="#pair"><img src="${lane}momo-happy.webp" alt=""><div><small>${done.has('pair')?'✓ 已完成':'雙人一起玩'}</small><strong>買房默契大考驗</strong></div><span>→</span></a>
+   <a href="#life"><img src="${lane}aho-happy.webp" alt=""><div><small>${done.has('life')?'✓ 已完成':'選家庭・算生活費'}</small><strong>台南試住 30 天</strong></div><span>→</span></a>
+  </div>
+  <section aria-label="自由選案"><div class="section-head"><h2>今天想查哪一案？</h2><b id="count">已破 ${num} / 8</b></div>
+  <div class="folders">${cases.map(c=>`<a class="folder" href="#${c.id}"><div><img loading="lazy" src="${img(c)}" alt=""><span>${c.district}</span>${done.has(c.id)?'<b>已破案</b>':''}</div><small>案件　${no(c)}</small><strong>${c.title}</strong></a>`).join('')}</div></section>
+  ${toolBar()}`;
+}
+let item, picks, peeked;
+const cover=(step)=>`<div class="case-head"><img src="${img(item)}" alt=""><div><small>案件 ${no(item)}　 /　${item.district}・${item.place}</small><h1>${item.title}</h1></div></div>
+<ol class="steps">${['找物證','做決定','看解答'].map((s,i)=>`<li ${step===i?'aria-current="step"':''}>${i<step?'✓':'0'+(i+1)}　${s}</li>`).join('')}</ol>`;
+const letters=['A','B','C'];
+function prop(c){
+  return `<i class="prop ${c.kind}" aria-hidden="true"><i></i><i></i><i></i></i>`;
+}
+const detail=(c)=>`<div class="sheet ${c.kind}">${c.lines.map(line=>`<p>${line}</p>`).join('')}</div>`;
+function cards(){
+  return picks.map(i=>`<button type="button" data-open="${i}"><strong>${letters[i]}　${item.clues[i].title}</strong>${detail(item.clues[i])}<small>點我查看或移除</small></button>`).join('');
+}
+function exhibit(c) {
+  if(item.id==='parking' && c.kind==='photo') return '<img class="garage" src="../first-day/handover/garage.webp" alt="現場照片，停車格旁的柱子寫著 B，地面寫著 12">';
+  const art={
+    'parking-map':`<rect x="16" y="12" width="288" height="110" rx="4" fill="#22525b"/><path d="M35 108V47H285V108M118 47V108M202 47V108" stroke="white" fill="none" stroke-width="2"/><rect x="120" y="48" width="80" height="60" fill="#f8c774"/><g fill="white"><text x="160" y="36">A 棟　／　B1</text><text x="76" y="85">11</text><text x="160" y="85" fill="#153e39">12</text><text x="243" y="85">13</text></g>`,
+    'lane-map':`<rect x="10" y="9" width="127" height="114" fill="#e3eccf"/><path d="M143 7H240V124H143Z" fill="#d38b64"/><path d="M245 7H316V124H245Z" fill="#415956"/><path d="M61 85H279m-10-9 10 9-10 9" stroke="#633b25" stroke-width="8" fill="none"/><path d="M61 85H279m-10-9 10 9-10 9" stroke="#fff7da" stroke-width="4" fill="none"/><text x="72" y="40">院子</text><text x="72" y="64">36 地號</text><text x="191" y="40">紅磚巷</text><text x="191" y="64">37 地號</text><text x="281" y="51" fill="white">馬路</text>`,
+    'heritage-photo':`<path d="M115 0Q86 70 178 38T154 0" stroke="#b54a2b" fill="none" stroke-width="4"/><g stroke="#b07c30" fill="none" stroke-width="10"><circle cx="127" cy="46" r="18"/><path d="M116 61L69 111M91 89l13 14M76 103l12 12"/><circle cx="165" cy="43" r="18"/><path d="M171 60l21 58M180 90l20-6M186 106l18-6"/></g><g transform="translate(198 47) rotate(-14)"><rect width="85" height="45" rx="9" fill="#ce9853"/><text x="43" y="30">前門</text></g>`,
+    'rooftop-file':`<path d="M41 108V18H252V108H126V78M126 18V54M60 28H107M60 40H107M60 52H107M60 64H107M60 76H107" stroke="#22525b" stroke-width="3" fill="none"/><path d="M252 39V85" stroke="#4294b7" stroke-width="9"/><text x="80" y="99">樓梯</text><text x="189" y="70">儲藏室</text><text x="287" y="70">東 →</text>`,
+    'rooftop-photo':`<rect width="320" height="132" fill="#e6cfae"/><path d="M0 110H320V132H0Z" fill="#b78058"/><rect x="66" y="10" width="88" height="58" fill="#acdbea" stroke="#386d9e" stroke-width="6"/><path d="M110 10V70M66 39H154" stroke="#386d9e" stroke-width="4"/><rect x="31" y="78" width="157" height="37" rx="6" fill="#765239"/><rect x="32" y="74" width="155" height="25" rx="7" fill="#789777"/><rect x="41" y="70" width="38" height="16" rx="7" fill="white"/><rect x="204" y="17" width="94" height="98" rx="6" fill="#956344"/><path d="M251 17V115" stroke="#553121" stroke-width="3"/><rect x="188" y="24" width="110" height="28" fill="#ffefcf"/><text x="243" y="45">小兒子房</text>`
+  }[item.id+'-'+c.kind];
+  return art?`<svg class="drawing" viewBox="0 0 320 132" text-anchor="middle" aria-hidden="true">${art}</svg>`:'';
+}
+function inspect(i){
+  const c=item.clues[i], selected=picks.includes(i);
+  peeked.add(i);
+  modal.innerHTML=`<div class="modal-head"><small>物證 ${letters[i]}　/　案件 ${no(item)}</small><button data-close aria-label="關閉物證">×</button></div>
+    <h2 id="clue-title">${c.title}</h2>${exhibit(c)}${detail(c)}
+    <div class="tip"><img src="${lane}xiaoan-calm.webp" alt="小安"><p>${c.note}</p></div>
+    <div class="actions">${selected?'<button class="act" data-pick>從比對移除</button>':picks.length<2?'<button class="act" data-pick>放入比對　＋</button>':picks.map(n=>`<button class="act" data-swap="${n}">換掉 ${letters[n]}</button>`).join('')}
+    <button class="plain" data-close>先放回去</button></div>`;
+  modal.showModal();
+  modal.scrollTop=0;
+  modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal.close());
+  modal.querySelectorAll('[data-pick],[data-swap]').forEach(b=>b.onclick=()=>{
+    if(selected) picks=picks.filter(k=>k!==i);
+    else if(b.hasAttribute('data-swap')) picks[picks.indexOf(+b.dataset.swap)]=i;
+    else picks.push(i);
+    modal.close();
+    investigate();
+    const target=app.querySelector(picks.length===2?'[data-check]':`.objects [data-open="${i}"]`);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+  });
+}
+function investigate(){
+  const ready=picks.length===2;
+  app.innerHTML=`<article class="filecase">${cover(0)}
+  <p class="lead">${item.lead}</p>
+  <div class="felt"><h2>${item.task}</h2><p>點開物證，選兩件放入比對。</p>
+    <div class="objects">${item.clues.map((c,i)=>`<button data-open="${i}" aria-pressed="${picks.includes(i)}">${prop(c)}<strong>${letters[i]} · ${c.title}</strong><small>${picks.includes(i)?'✓ 已放入':peeked.has(i)?'再查看':'放大看'}</small></button>`).join('')}</div>
+  </div>
+  <div class="compare"><h2>比對桌　${picks.length} / 2</h2><button class="act" data-check ${ready?'':'disabled'}>比對線索　→</button></div>
+  <div role="status" class="hint"></div>
+  <div class="papers">${cards()}</div>
+  <a class="plain" href="#home">← 換一件委託</a></article>`;
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>inspect(+b.dataset.open));
+  app.querySelector('[data-check]').onclick=()=>{
+    if(matches(item,picks)) return decide();
+    const hint=app.querySelector('.hint');
+    const other=item.clues.find((_,i)=>!picks.includes(i));
+    hint.innerHTML=`<b>還少一條線索</b><p>${item.clues[picks.find(i=>!item.pair.includes(i))].note}</p><button class="plain">翻翻「${other.title}」 →</button>`;
+    hint.querySelector('button').onclick=()=>inspect(item.clues.indexOf(other));
+    hint.scrollIntoView({block:'nearest'});
+  };
+}
+function decide(attempt){
+  const retry=attempt!==undefined;
+  app.innerHTML=`<article class="filecase">${cover(1)}
+  <div class="insight"><b>兩件物證對上了</b><p>${item.deduction}</p></div>
+  <h2>${item.question}</h2>
+  ${retry?`<div class="consequence"><small>你選了「${item.choices[attempt].title}」</small><p>${item.choices[attempt].feedback}</p><button class="act" data-rewind>↶　倒帶，再選一次</button></div>`:
+  `<div class="options">${item.choices.map((o,i)=>`<button data-choice="${i}"><b>${letters[i]}</b>${o.title}<span>→</span></button>`).join('')}</div>`}
+  <button class="plain" data-back>← 回到比對桌</button></article>`;
+  app.querySelector('[data-back]').onclick=()=>{investigate();focusPage()};
+  if(retry) app.querySelector('[data-rewind]').onclick=()=>decide();
+  else app.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.choice;
+    if(i===item.correct) solved();
+    else decide(i);
+  });
+  focusPage();
+}
+function copyLink(btn){
+  const url=location.href;
+  const reveal=()=>{const el=document.createElement('input');el.setAttribute('aria-label','案件網址，長按複製');el.readOnly=true;el.value=url;btn.replaceWith(el);el.select()};
+  if(!navigator.clipboard) return reveal();
+  navigator.clipboard.writeText(url).then(()=>btn.textContent='已複製本案網址 ✓',reveal);
+}
+function solved(){
+  save(item.id);
+  const next=cases.find(c=>!done.has(c.id)), tool=tools[item.tool];
+  const msg=`您好，我在安心城玩了「${item.title}」。${item.ask}`;
+  app.innerHTML=`<article class="filecase">${cover(2)}
+  <div class="insight success"><b>破案！</b><p>${item.choices[item.correct].feedback}</p></div>
+  <section class="agency"><div class="tip"><img src="${lane}yang-happy.webp" alt="楊代書"><div><small>宏國地政 × 易丞地政</small><h2>如果你來問，我們會怎麼查？</h2></div></div>
+  <p>勾選想帶去問的項目，下面的提問會跟著改。</p>
+  ${item.office.map((s,i)=>`<label><input type="checkbox" data-step="${i}"><span>${s}</span></label>`).join('')}
+  <div class="ask"><p id="draft">${msg}</p>
+  ${external(lineMessage(msg),'帶著問題到官方 LINE','act to-line')}
+  <small>開啟 ${officialLine} 後，由你確認並送出。請勿傳送帳號、證件或契約。</small>
+  ${external(lineProfile,'查看官方帳號','plain')}</div></section>
+  <div class="references"><strong>這一案還能看</strong>
+  ${external(item.source.url,item.source.label)}
+  ${external('../atlas/?district='+districts[item.district],item.district+'生活地圖')}
+  ${item.id==='parking'?'<a href="../first-day/handover/">跟小安到地下室點交 →</a>':''}
+  ${item.id==='fraud'?external('https://165.npa.gov.tw/','165 全民防騙網'):external(tool.url,tool.name)}
+  ${item.id==='gift'?'<small>傳承工具可試算遺產稅，生前贈與要另外核對。</small>':''}</div>
+  <div class="actions"><a class="act" href="#${next?next.id:'pair'}">${next?'下一案・'+next.title:'八案完成！挑戰雙人默契'} →</a>
+  <button class="plain" data-again>↶ 重玩本案</button><button class="plain" data-share>複製案件網址</button></div>
+  </article>${toolBar()}`;
+  const checks=[...app.querySelectorAll('[data-step]')];
+  for(const box of checks) box.onchange=()=>{
+    const list=checks.filter(b=>b.checked).map(b=>item.office[+b.dataset.step]);
+    const q=msg+(list.length?'\n想請教查核步驟\n'+list.map(s=>'・'+s).join('\n'):'');
+    app.querySelector('#draft').textContent=q;
+    app.querySelector('.to-line').href=lineMessage(q);
+  };
+  app.querySelector('[data-again]').onclick=route;
+  app.querySelector('[data-share]').onclick=e=>copyLink(e.currentTarget);
+  focusPage();
+}
+function route(){
+  if(modal.open) modal.close();
+  const id=location.hash.slice(1);
+  item=cases.find(c=>c.id===id);
+  const sub=id==='life'||id==='pair';
+  document.querySelector('#desk-link').hidden=!item&&!sub;
+  document.title=(item?item.title:sub?id==='pair'?'買房默契大考驗':'台南試住 30 天':'楊代書的不動產偵探社')+'｜宏國地政 × 易丞地政';
+  if(sub){
+    const root=document.createElement('div');
+    app.replaceChildren(root);
+    const mount=id==='life'?mountLife:mountPair;
+    mount(root,{go:target=>{if(id==='pair'&&target==='life')save(id);go(target)},finish:()=>{save(id);go('home')}});
+  }else if(item){
+    picks=[];peeked=new Set();investigate();
+  }else home();
+  focusPage();
+}
+window.addEventListener('hashchange',route);
+saveNote();
+route();
