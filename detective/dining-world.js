@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {createModelKit,makePerson} from '../life-models.js?v=28.0.0';
 import {idlePose,stepPose} from '../life-crowd.js?v=31.0.0';
 import {buildInn,buildFront} from './inn-model.js?v=40.0.0';
+import {seasonalSupper} from './season-table.js?v=41.0.0';
 import {layTable,serveFeast} from './banquet.js?v=40.0.0';
 import {makeGrandma,seatPose} from './grandma.js?v=40.0.0';
 
@@ -23,7 +24,7 @@ function around(x,z,tx,tz){
 const marks={window:[-3.55,1.87,-3.2],cabinet:[0,1.86,-3.2],plan:[3.55,1.88,-3.2],table:[0,.84,.15]};
 const stops={window:[-3.35,-2.35],cabinet:[0,-2.42],plan:[3.38,-2.35],table:[0,2.55],
   grandma:[-.52,-2.49],coast:[-3.06,-.9],city:[-3.2,1.38],plains:[3.13,1.32],hills:[3.12,-.88]};
-export function openRoom(canvas,{onPins,onPick,onLost}){
+export function openRoom(canvas,{onPins,onPick,onLost,menu}){
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context)throw new Error('Use illustrated room');
   const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -42,7 +43,7 @@ export function openRoom(canvas,{onPins,onPick,onLost}){
   bake(buildInn);
   const front=bake(buildFront);
   bake(layTable,.15);
-  const food=bake(serveFeast,.15);
+  const food=bake(menu?(kit,p)=>seasonalSupper(kit,p,menu):serveFeast,.15);
   food.visible=false;
   const serving=bake((kit,g)=>{
     kit.oval(g,0xe98c26,0,0,0,.132,.021,.132);
@@ -93,6 +94,8 @@ export function openRoom(canvas,{onPins,onPick,onLost}){
   add('hills',makePerson(k,'yujing-morning',true),4.23,-1.04,-.68,2);
   k.releaseSources();
   const actors=Object.values(cast),hero=cast.player,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let tasting=false;
+  const joins=row=>!tasting||row===hero||row===cast.grandma;
   let view='street',width=1,height=1,paused=false,time=0,shift=0,sit=0,last=0,raf=0,callback=null,dead=false;
   const coords={},pt=new THREE.Vector3();
   let lastShift=-1,lastSit=-1;
@@ -127,7 +130,7 @@ export function openRoom(canvas,{onPins,onPick,onLost}){
     else{
       root.rotation.y=row.turn;
       idlePose(row.rig,time+row.seat*1.3);
-      if(view==='meal'||sit>0)seatPose(row.rig,time,sit,row.seat*1.14);
+      if((view==='meal'||sit>0)&&joins(row))seatPose(row.rig,time,sit,row.seat*1.14);
     }
   }
   function draw(dt){
@@ -142,7 +145,7 @@ export function openRoom(canvas,{onPins,onPick,onLost}){
     if(view==='seat'&&actors.every(row=>!row.path.length)){
       sit=clamp(sit+dt*1.3);
       food.visible=true;food.scale.setScalar(.6+ease(sit)*.4);
-      if(still)for(const row of actors)seatPose(row.rig,time,1,row.seat*1.14);
+      if(still)for(const row of actors)if(joins(row))seatPose(row.rig,time,1,row.seat*1.14);
     }
     dust.visible=food.visible;
     if(served>=0){
@@ -201,9 +204,11 @@ export function openRoom(canvas,{onPins,onPick,onLost}){
       callback=fn;
       if(id==='enter'){
         view='enter';hero.path=[[0,4.05],[0,2.72]];hero.turn=-.52;
-      }else if(id==='feast'){
+      }else if(id==='feast'||id==='taste'){
+        tasting=id==='taste';
         view='seat';
         for(const row of actors){
+          if(!joins(row))continue;
           const angle=chair(row.seat),end=circle(angle,2),v=row.rig.root.position;
           row.path=row===hero?around(v.x,v.z,...end):[end];
           row.turn=angle+Math.PI;

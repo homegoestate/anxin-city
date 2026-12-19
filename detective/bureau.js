@@ -4,14 +4,16 @@ import { seal } from './seals.js?v=38.0.0';
 import { cases, matches } from './cases.js?v=38.0.0';
 import { openArchive } from './archive.js?v=38.0.0';
 import { openLetters, accepts } from './ledger.js?v=39.0.0';
-import { mountDining } from './dining.js?v=40.0.0';
+import {openPantry} from './pantry.js?v=41.0.0';
+import {mountHarvest,harvestRoute,harvestInvite,renderVisit} from './harvest.js?v=41.0.0';
+import { mountDining } from './dining.js?v=41.0.0';
 import { mountSupper, supperInvite } from './supper.js?v=40.0.0';
 import { mountPassport, previewBook, reward } from './passport.js?v=38.0.0';
 import { mountFinale } from './finale.js?v=38.0.0';
 import { mountLife } from './life.js';
 import { mountPair } from './pair.js';
 import { interviews } from './interviews.js?v=38.0.0';
-import { fieldRoute, mountField } from './field.js?v=40.0.0';
+import { fieldRoute, mountField } from './field.js?v=41.0.0';
 import { companionTools } from '../tool-routes.js';
 import { lineMessage, lineProfile, officialLine, officialWebsite } from '../service-hub.js';
 
@@ -21,6 +23,7 @@ try {store=window.localStorage}catch{}
 const archive=openArchive(store);
 const ledger=openLetters(store,archive);
 const {done}=archive;
+const pantry=openPantry(store,archive);
 function save(id) {
   archive.finish(id);
   saveNote();
@@ -64,6 +67,7 @@ function home(){
    </div>
   </section>
   ${tourBanner(archive.book)}
+  ${harvestInvite(pantry)}
   ${supperInvite(ledger)}
   ${previewBook(archive.book)}
   <div class="sidegames">
@@ -191,6 +195,7 @@ function solved(){
   app.innerHTML=`<article class="filecase">${cover(2)}
   <div class="insight success"><b>破案！</b><p>${item.choices[item.correct].feedback}</p></div>
   <aside class="yang-note"><img src="${lane}yang-calm.webp" alt=""><div><b>楊代書・現場解說</b><p>${interviews[item.id].debrief}</p></div></aside>
+  ${pantry.at(item)?'<section class="hv-visit" aria-live="polite"></section>':harvestInvite(pantry,byDistrict(item.district))}
   ${supperInvite(ledger,byDistrict(item.district).region)}
   ${item.ref?tourReward(item,before,archive.book,done,onSite):reward(item,before,archive.book,onSite)+tourBanner(archive.book)}
   <a href="#map" class="join-street">回台南地圖，找下一件委託 →</a>
@@ -211,6 +216,7 @@ function solved(){
   <div class="actions"><a class="act" href="#${next?(onSite?'walk-':'')+next.id:'pair'}">${next?'下一案・'+next.title:'四十案完成！挑戰雙人默契'} →</a>
   <button class="plain" data-again>↶ 重玩本案</button><button class="plain" data-share>複製案件網址</button></div>
   </article>${toolBar()}`;
+  if(pantry.at(item))renderVisit(app.querySelector('.hv-visit'),pantry,item);
   const checks=[...app.querySelectorAll('[data-step]')];
   for(const box of checks) box.onchange=()=>{
     const list=checks.filter(b=>b.checked).map(b=>item.office[+b.dataset.step]);
@@ -233,17 +239,24 @@ function route(){
   if(onSite){
     document.querySelector('#desk-link').hidden=false;
     document.title='小安的台南辦案地圖｜楊代書的不動產偵探社';
-    if(!field) field=mountField(app,{done,archive,img,showFind,assign(c){item=c},complete(c){
+    if(!field) field=mountField(app,{done,archive,pantry,img,showFind,assign(c){item=c},complete(c){
       field.destroy();field=null;
       item=c;picks=[];peeked=new Set([0,1,2]);investigate();focusPage();
     }});
     field.navigate(id);focusPage();return;
   }
   field?.destroy();field=null;
-  if(id==='dining'){
+  const market=harvestRoute(id);
+  if(market||id==='dining'){
+    const dish=market?.view==='table'?pantry.plate(market.month):market?.view==='special'?pantry.special(market.month):null;
+    if(market&&!dish){
+      document.querySelector('#desk-link').hidden=false;
+      document.title='阿嬤的四季菜籃｜台南 37 區・宏國地政 × 易丞地政';
+      mountHarvest(app,market,pantry);focusPage();return;
+    }
     document.querySelector('#desk-link').hidden=false;
     document.title='阿嬤的四季食堂・3D 小劇場｜宏國地政 × 易丞地政';
-    dining=mountDining(app,{ledger,archive,store});
+    dining=mountDining(app,{ledger,store,pantry,menu:dish||pantry.plate(),autoTable:!!dish});
     focusPage();return;
   }
   if(accepts(id)){

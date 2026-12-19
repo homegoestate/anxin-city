@@ -1,0 +1,131 @@
+.hv,.hv-visit,.hv-invite{--leaf:#1e5546;--mist:#e8eed8;--warm:#934326;--edge:#d9c9a6;--cream:#fffdf5;--soft:#4a635b}
+.hv[data-season=summer]{--leaf:#11636a;--mist:#d9f0e7}
+.hv[data-season=autumn]{--leaf:#884424;--mist:#f9e4c7}
+.hv[data-season=winter]{--leaf:#335068;--mist:#e0eaee}
+.hv h1,.hv h2,.hv h3{font-family:var(--serif);color:var(--leaf);letter-spacing:.045em}
+.hv h1{font-size:clamp(22px,4.5vw,34px)}
+.hv h2{font-size:clamp(20px,3.5vw,24px)}
+.hv h3{font-size:22px;line-height:1.35;margin:0}
+.hv small,.hv-invite small,.hv-visit small{font-size:14px;line-height:1.5;color:var(--soft);display:block;font-weight:550}
+.hv-head,.hv-stock,.hv-banner,.hv footer,.hv-controls,.hv-drop,.hv-months,.hv-invite,.hv-actions,.hv-progress,.hv-album{display:flex;align-items:center;gap:12px}
+.hv-head,.hv-controls,.hv footer,.hv-stock,.hv-banner{justify-content:space-between}
+.hv-head small,.hv-visit b,.hv-order b{color:var(--warm);font-weight:750;letter-spacing:.07em}
+.hv-btn,.hv-months a,.hv-rail a,.hv-pick button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-align:center;text-decoration:none;font-weight:700;font-size:16px;line-height:1.45;padding:10px 14px;border:1px solid #b4c0ab;background:var(--cream);border-radius:13px;color:#1a493f}
+.hv .hv-go,.hv-visit .hv-go,.hv-rail [aria-current=true],.hv-months [aria-current=true],.hv-actions [aria-pressed=true]{background:var(--leaf);color:#fffdec;border-color:var(--leaf)}
+.hv .hv-quiet{border:0;text-decoration:underline;background:none;color:var(--leaf)}
+.hv-head .hv-btn{flex-shrink:0}
+.hv-rail,.hv-grid,.hv-grid-kitchen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hv-rail{gap:5px;margin-block:18px 10px}
+.hv-rail a{font:800 22px/1.36 var(--serif);border-radius:13px;padding:9px}
+.hv-rail small{font:600 14px/1.42 system-ui;color:inherit}
+.hv-months{gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.hv-months a{background:transparent;padding:7px 17px;border-radius:24px}
+.hv-banner,.hv-book,.hv-grid article,.hv-visit,.hv-invite,.hv-order,.hv-scene{padding:18px;border:1px solid var(--edge);background:var(--cream);border-radius:20px;box-shadow:0 4px 15px #57371409}
+.hv-banner{background:linear-gradient(130deg,var(--mist),#fff7df);border:1px solid #d4ceb5;padding:12px 16px}
+.hv-banner>div:first-child{display:flex;align-items:center;gap:12px;flex:1;line-height:1.7}
+.hv-banner p{font-weight:550}
+.hv-portrait{flex-shrink:0;display:grid;place-items:center;width:84px;height:84px;border:1px dashed #a68862;border-radius:50%;background:#fffcf3a8}
+.hv-fruit,.hv-fruit svg,.hv-scene svg{width:100%;height:auto;display:block}
+.hv-fruit{width:65px;flex-shrink:0}
+.hv-stock{max-width:53%;padding:13px 16px;flex-wrap:wrap;background:#fffdf4d9;border-radius:14px}
+.hv-stock>div{flex:1 1 180px}
+.hv-stock b{color:var(--warm);font-size:18px}
+.hv-stock>div>span{display:block;color:var(--soft);font-size:15px}
+.hv-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hv-row>span{display:inline-flex;align-items:center;font-size:14px;font-weight:700}
+.hv-row .hv-fruit{width:32px}
+.hv-controls{margin:24px 0 14px;align-items:flex-end;flex-wrap:wrap}
+.hv-controls p,.hv-book p{color:var(--soft);margin-top:4px}
+.hv label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}
+.hv select{font:inherit;font-size:16px;line-height:1.45;min-width:0;max-width:100%;background:#fffefa;padding:8px 10px;border:1px solid #aeb5a0;border-radius:12px;min-height:46px}
+.hv-grid article{padding:15px;display:flex;flex-direction:column;gap:12px}
+.hv-grid article label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.hv-grid article p{min-height:42px;display:flex;align-items:center}
+.hv-grid article [data-trip]{margin-top:auto}
+.hv-grid article .hv-btn,.hv-visit .hv-btn,.hv-opts>.hv-btn{width:100%}
+.hv-book{margin-block:20px}
+.hv-book h3{margin-top:14px;font-size:18px}
+.hv-secret{margin:10px 0 0;padding:0 13px;border:1px dashed #c4915d;border-radius:14px;background:#fff6dc}
+.hv-secret summary{min-height:44px;line-height:1.58;padding:10px 0;font-size:15px;color:#7c3819;cursor:pointer;font-weight:700}
+.hv-secret[open]{padding-bottom:12px}
+.hv-secret .hv-btn,.hv-secret small,.hv-prize{margin-top:7px}
+.hv .hv-prize{display:inline-block;color:var(--warm)}
+.hv-album{flex-wrap:wrap;gap:8px;margin-top:14px}
+.hv-notes{font-size:14px;line-height:1.8;color:var(--soft);margin-block:16px}
+.hv-notes a{font-weight:700}
+.hv-invite{margin:13px 0;text-decoration:none;background:linear-gradient(110deg,#fff4cf,#fffdf8);padding:10px 16px;font-size:18px;color:#6a341d}
+.hv-invite>b{margin-left:auto}
+.hv-invite .hv-fruit{width:54px}
+.hv-visit{margin:14px 0;display:grid;gap:10px;background:#fff6dc;border-radius:14px;padding:13px}
+.hv-visit p{font-size:16px;line-height:1.7}
+.hv-visit .hv-btn{border-color:#be9850}
+.hv-visit .hv-fruit{width:49px}
+.dn .hv-basket-link{background:#ffe4ab;border-color:#dca865;color:#64391e}
+.hv-grid-kitchen{grid-template-columns:1.3fr 1fr;margin-top:20px;align-items:start}
+.hv-scene{overflow:hidden;padding:0}
+.hv-progress{padding:13px;gap:5px;justify-content:space-around;font-size:15px;color:#495747}
+.hv-progress span{padding:7px 10px;font-weight:700}
+.hv-progress [aria-current=true]{background:var(--leaf);color:white;border-radius:14px}
+.hv-order{padding:23px}
+.hv-order p{margin-top:9px;line-height:1.7}
+.hv-order .hv-tip{background:#faebca;color:#6f381d;padding:12px;border-radius:12px}
+.hv-opts{display:grid;gap:12px;margin-top:16px}
+.hv-actions>*{flex:1}
+.hv-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.hv-pick button{flex-direction:column;padding:7px;font-size:15px;line-height:1.4;position:relative}
+.hv-pick button[aria-pressed=true]{border-color:var(--leaf);background:var(--mist);box-shadow:inset 0 0 0 1px var(--leaf)}
+.hv-pick button[aria-pressed=true]:after{content:'✓';position:absolute;top:3px;right:5px;border-radius:50%;color:white;background:var(--leaf);width:22px;height:22px}
+.hv-pick .hv-fruit{width:56px;max-width:100%}
+@media(hover:hover){.hv button:hover,.hv a:hover,.hv-invite:hover,.hv-visit button:hover{outline:2px solid #b27038;outline-offset:2px}}
+@media(max-width:1050px){.hv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hv-progress span{padding:6px 4px}.hv-banner{flex-wrap:wrap}}
+@media(max-width:820px){
+ .hv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hv-grid-kitchen{grid-template-columns:minmax(0,1fr);max-width:610px;margin:12px auto 0}
+ .hv-banner>div:first-child{flex:1 1 100%}
+ .hv-stock{width:100%;max-width:none}
+ .hv-portrait{width:62px;height:62px}
+ .hv-portrait .hv-fruit{width:54px}
+}
+@media(max-width:590px){
+ main:has(.hv){padding:12px 12px 26px}
+ .hv-rail{margin:10px 0 7px}
+ .hv-rail a{gap:1px;flex-direction:column;padding:4px 0;font-size:20px}
+ .hv-rail small{font-size:13px}
+ .hv-months{gap:4px;margin-bottom:8px}
+ .hv-months a{font-size:15px;min-height:44px;padding:7px 10px}
+ .hv-banner{padding:10px;gap:8px}
+ .hv-banner>div:first-child{line-height:1.55;gap:8px;font-size:15px}
+ .hv-stock{padding:9px 10px;gap:6px}
+ .hv-stock .hv-btn{flex:1 1 auto;font-size:15px;padding-inline:5px}
+ .hv-controls{margin:16px 1px 10px;gap:9px}
+ .hv-controls label{width:100%}
+ .hv-controls select{flex:1}
+ .hv-controls p,.hv-book p{font-size:15px}
+ .hv-grid{gap:8px}
+ .hv-grid article{gap:8px;padding:10px;border-radius:15px}
+ .hv-drop{gap:6px}
+ .hv-grid .hv-fruit{width:47px}
+ .hv-grid h3{font-size:19px}
+ .hv-grid article small{font-size:13px}
+ .hv-grid article label{display:block;font-size:0}
+ .hv-grid select{font-size:16px;width:100%;padding:8px 2px}
+ .hv-grid article .hv-btn{padding:9px 4px;font-size:15px}
+ .hv-grid article p{font-size:14px}
+ .hv-progress{padding:7px 3px;gap:0;font-size:14px}
+ .hv-order,.hv-book{padding:15px}
+ .hv-order p{margin-top:6px}
+ .hv-opts{margin-top:10px;gap:9px}
+ .hv .hv-head .hv-btn{padding-inline:9px;font-size:15px}
+}
+@media(max-width:365px){
+ .hv-grid .hv-drop{flex-direction:column;text-align:center;gap:1px}
+ .hv-grid select{font-size:16px}
+ .hv-progress{font-size:13px}
+ .hv-months a{padding-inline:7px;font-size:14px}
+ .hv label{gap:4px}
+ .hv-head{gap:4px}
+ .hv-head small{font-size:13px}
+ .hv-grid article{padding:7px}
+ .hv-portrait{display:none}
+ .hv-pick .hv-fruit{width:45px}
+}

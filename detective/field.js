@@ -2,6 +2,7 @@ import { cases } from './cases.js?v=38.0.0';
 import { interviews } from './interviews.js?v=38.0.0';
 import { districtShapes } from '../atlas/geometry.js';
 import { routes, byStop } from './routes.js?v=38.0.0';
+import {harvestInvite,renderVisit} from './harvest.js?v=41.0.0';
 import { streetFood } from './tour.js?v=38.0.0';
 
 const destinations=[...new Set(cases.map(c=>interviews[c.id].stop))];
@@ -18,7 +19,7 @@ const stopLink=s=>'../?start=life&scene='+s+'&arrive=street';
 const labelOffsets=[[-35,-65],[-84,21],[51,30],[53,-38],[10,-65],[-32,-46],[52,33]];
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 
-export function mountField(app,{done,archive,img,showFind,assign,complete}){
+export function mountField(app,{done,archive,pantry,img,showFind,assign,complete}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let paused=reduced.matches, disposed=false, world, mode='loading', route, current, area, phase, position;
   let region=areas[0], visibleStops=region.stops, wide=false;
@@ -159,6 +160,7 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
       <div class="tr-map-top"><select aria-label="切換辦案路線" data-region>${areas.map(r=>`<option value="${r.id}" ${region===r?'selected':''}>${r.name} · ${r.stops.length} 區</option>`).join('')}</select><button class="tr-pick" data-random>隨機接案 ↗</button></div>
       <div class="zone-list">${region.stops.map(s=>`<button data-zone="${s}" aria-pressed="${id===s}">${shortName(s)}</button>`).join('')}</div>
       <div class="jobs">${at(id).map(c=>`<a href="#walk-${c.id}"><img alt="" src="${img(c)}"><div><small>${done.has(c.id)?'✓ 已破案 · ':''}${interviews[c.id].speaker}・${c.place}</small><strong>${c.title}</strong></div><b>出發<br>→</b></a>`).join('')}</div>
+      ${harvestInvite(pantry,d)}
       ${streetFood(d)}
       <div class="field-row"><a class="plain" href="${stopLink(id)}">逛逛${district(id)} →</a><button class="plain" data-overview aria-pressed="${wide}">${wide?'聚焦辦案區':'全市視角'}</button></div>`);
     book.querySelector('[data-region]').onchange=e=>{
@@ -182,9 +184,11 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
     panel(`<div class="field-strip"><small>01　街坊委託　/　${current.district}</small><a href="#${current.id}">桌上辦案</a></div>
       <h1>${current.title}</h1>
       <div class="field-speech"><img src="${position}" alt=""><div><b>${t.speaker}　·　${current.place}</b><p>${lastReply===null?t.welcome:t.questions[lastReply].reply}</p></div></div>
+      ${pantry.at(current)?'<section class="hv-visit" aria-live="polite"></section>':''}
       <div class="field-ask">${t.questions.map((question,i)=>`<button data-question="${i}" aria-pressed="${i===lastReply}">${asked.has(i)?'✓ ':''}${question.ask}</button>`).join('')}</div>
       ${asked.size?'<button class="act accept" data-accept>接下委託，去找線索 →</button>':'<p class="field-note">選一句話，聽聽委託人怎麼說。</p>'}
       ${streetFood(byStop(t.stop))}`);
+    if(pantry.at(current))renderVisit(book.querySelector('.hv-visit'),pantry,current);
   }
   function beginSearch(){
     if(phase!=='meet'||!asked.size)return;

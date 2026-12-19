@@ -3,6 +3,8 @@ import {ids,assignment,need} from './ledger.js?v=39.0.0';
 import {files} from './letters.js?v=39.0.0';
 import {postmarks} from './postmarks.js?v=39.0.0';
 import {supperArt} from './teahouse.js?v=39.0.0';
+import {dishTitle,seasonFor,taipeiMonth,matched,secret} from './harvest-data.js?v=41.0.0';
+import {kitchenArt} from './kitchen-art.js?v=41.0.0';
 import {finds,courses} from './dining-dialogue.js?v=40.0.0';
 
 const key='anxin.detective.dining.v1';
@@ -12,14 +14,19 @@ const link=(id,title,cls='')=>`<a class="${cls}" href="#${id}">${title} →</a>`
 const stamp=id=>`<span class="dn-stamp" aria-hidden="true">${supperArt(id)}</span>`;
 const session=new Set();
 
-export function mountDining(app,{ledger,archive,store}){
+export function mountDining(app,{ledger,store,pantry,menu,autoTable}){
   const q=s=>app.querySelector(s),isDone=()=>ledger.get('whole').step===2;
   let durable=!!store,world,pending,gone=false,mode='street',pins='people',paused=false,coords,who;
   const guests={};
+  const season=menu&&seasonFor(menu.month);
+  const month=pantry.trip()?.month||taipeiMonth();
+  const basket=link('harvest-'+month,month+' 月菜籃 · 出門找食材','hv-basket-link');
+  let tasting=false;
   for(const r of routes){
     const state=ledger.get(r.id);
     guests[r.id]=state.clues.at(-1)||r.places[0];
   }
+  for(const visitor of menu?.guests||[])guests[visitor.region]=visitor;
   function merge(){
     if(!durable)return;
     try{
@@ -102,7 +109,7 @@ export function mountDining(app,{ledger,archive,store}){
   function welcome(){
     const end=ledger.get('whole');
     say('阿嬤招手了',end.step===2?'你的碗一直擺在老位置。人都到齊了，進來吃飯囉！':'小安，快進來！交屋前想請大家再聚一聚。四路的朋友都來了，還有幾件事得請你幫忙。',
-      walk('enter','跟小安走進食堂 →','dn-primary')+link('letters','翻開四封來信'));
+      walk('enter','跟小安走進食堂 →','dn-primary')+basket+link('letters','翻開四封來信'));
   }
   function grandma(){
     const end=ledger.get('whole'),other=all.find(k=>!session.has(k));
@@ -112,7 +119,7 @@ export function mountDining(app,{ledger,archive,store}){
     say('阿嬤',end.step===2?'來，碗筷齊了。先把案卷擱旁邊，大家過來坐！':
       !other?'四樣記號你都找到了！偷告訴你，我在灶邊藏了兩碗甜湯。看完信，記得再回來。':
       '先坐一下，灶上還在燉湯。點點屋裡的朋友，聽聽他們帶了什麼來。想查東西，就按「找線索」。',
-      action+'<button data-switch>找線索</button>');
+      action+'<button data-switch>找線索</button>'+basket+(menu&&!isDone()?walk('taste','和阿嬤試吃'+dishTitle(menu)):''));
   }
   function chat(id,ask=false){
     who=id;const d=guests[id],k=things(id);
@@ -136,6 +143,21 @@ export function mountDining(app,{ledger,archive,store}){
       '<p class="dn-retry" role="status" hidden></p>');
   }
   function meal(i=0){
+    if(menu){
+      const guest=menu.guests[0],title=dishTitle(menu);
+      if(i===1)world?.serve();
+      const lines=[
+        ['阿嬤',season.welcome+' 今天還有你做的'+title+'，我想先嚐一口。','幫阿嬤盛一碗湯'],
+        ['小安','這次走了'+[...new Set(menu.guests.map(g=>g.name))].join('、')+'。大家一邊聊房子的事，一邊幫我把菜籃裝滿。','聽聽街坊的話'],
+        [guest.stop.resident+(tasting?'的字條':''),'給小安，謝謝你來'+guest.name+'幫忙。'+menu.ingredients[0].voice,'聽阿嬤說'],
+        ['阿嬤',matched(menu)?secret(menu.month).memory:'下回來，換一樣食材，或是幫我挑個新配料。只要飯桌還在，這裡就有你的位置。','再聽一次']
+      ];
+      const [speaker,words,label]=lines[i];
+      say(speaker,words,`<button data-course="${(i+1)%4}" class="dn-primary">${label}</button>`+
+        link('harvest-'+menu.month,'換一道菜')+(tasting?link('letters','辦大案，邀大家入席'):link('letters-whole','做結案卡、問楊代書')),'',
+        `<small>${menu.month} 月 · ${title}　／　${season.sides}</small>`);
+      return;
+    }
     const [speaker,text,button]=courses[i];
     if(i===1)world?.serve();
     const d=guests[who]||guests.city;
@@ -147,20 +169,29 @@ export function mountDining(app,{ledger,archive,store}){
   function arrive(id){
     if(gone)return;
     pending=null;
-    mode=root.dataset.room=id==='feast'?'meal':'room';
-    sign.textContent=mode==='meal'?'團圓飯 · 六人到齊':'四季食堂 · 屋裡';
+    if(id==='enter'&&autoTable){
+      autoTable=false;
+      mode='room';
+      queueMicrotask(()=>go(isDone()?'feast':'taste'));
+      return;
+    }
+    tasting=id==='taste';
+    mode=root.dataset.room=id==='feast'||tasting?'meal':'room';
+    root.dataset.table=mode==='meal'?(tasting?'taste':'reunion'):'';
+    sign.textContent=mode==='meal'?(tasting?'和阿嬤試菜':'團圓飯 · 六人到齊'):'四季食堂 · 屋裡';
+    if(mode==='meal'&&menu)q('.dn-still').innerHTML=kitchenArt(menu,3);
     pins=finds[id]?'clues':'people';
     buttons();
-    if(id==='feast')meal();
+    if(mode==='meal')meal();
     else if(id==='grandma'||id==='enter')grandma();
     else if(guests[id])chat(id);
     else inspect(id);
   }
   function go(id){
     if(gone||pending||mode==='meal'||(mode==='street')!==(id==='enter'))return;
-    if(id==='feast'&&!isDone())return;
+    if(id==='feast'&&!isDone()||id==='taste'&&!menu)return;
     pending=id;mode=root.dataset.room='moving';buttons();
-    sign.textContent=id==='enter'?'小安推門進來了…':id==='feast'?'大家拉開椅子…':'小安走過去…';
+    sign.textContent=id==='enter'?'小安推門進來了…':id==='feast'?'大家拉開椅子…':id==='taste'?'阿嬤來試菜囉…':'小安走過去…';
     talk.innerHTML='<p class="dn-wait">'+sign.textContent+'</p>';
     if(matchMedia('(max-width: 800px)').matches&&root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'});
     if(world)world.walk(id,()=>arrive(id));
@@ -200,9 +231,10 @@ export function mountDining(app,{ledger,archive,store}){
   select.insertAdjacentHTML('afterbegin','<option value="" disabled selected>挑一位居民 · 全台南 37 區</option>');
   select.onchange=()=>{const d=districts.find(d=>d.id===select.value);if(d){guests[d.region]=d;go(d.region)}};
   routeStatus();welcome();
-  import('./dining-world.js?v=40.0.0').then(({openRoom})=>{
+  if(autoTable)go('enter');
+  import('./dining-world.js?v=41.0.0').then(({openRoom})=>{
     if(gone)return;
-    world=openRoom(q('canvas'),{onPick:go,onPins:place,onLost:fallback});
+    world=openRoom(q('canvas'),{menu,onPick:go,onPins:place,onLost:fallback});
     root.dataset.engine='3d';pause.hidden=false;
     if(pending)world.walk(pending,()=>arrive(pending));
     else sign.textContent='黃昏 · 食堂門口';
