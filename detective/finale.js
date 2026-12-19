@@ -1,7 +1,7 @@
-import { cases } from './cases.js?v=37.0.0';
+import { classicCases as cases } from './cases.js?v=38.0.0';
 import { lineMessage } from '../service-hub.js';
-import { stages, finalName } from './archive.js?v=37.0.0';
-import { enamel, slips, gate, drawCard } from './passport.js?v=37.0.0';
+import { stages, finalName } from './archive.js?v=38.0.0';
+import { enamel, slips, gate, drawCard } from './passport.js?v=38.0.0';
 import { roomArt, hotspots } from './room.js?v=37.0.0';
 
 export const dossiers=[
@@ -128,7 +128,7 @@ export function mountFinale(app,{archive,focusPage,saveNote,toolBar}){
       <aside class="yang-note"><img src="../first-day/lantern/assets/yang-happy.webp" alt=""><div><b>楊代書的結案筆記</b><p>你替小晴比對了資料、看了現場，還把誰負責、什麼時間再看、該留什麼記錄寫清楚。交屋遇到差異，就從這三個問題開始問。</p></div></aside>
       <section class="pp-note"><b>宏國地政 × 易丞地政</b><p>${msg}</p><a class="act" href="${lineMessage(msg)}" target="_blank" rel="noopener noreferrer">帶著問題到官方 LINE ↗</a>
       <small>開啟後由你確認送出。請勿附上帳號、證件或私人契約。</small></section>
-      <div class="pp-row">${finished.next?`<a class="act" href="#walk-${finished.next.id}">再破 ${cases.length-finished.count} 案，挑戰金牌 →</a>`:'<a class="act" href="#map">回台南散步 →</a>'}
+      <div class="pp-row">${finished.next?`<a class="act" href="#walk-${finished.next.id}">再破 ${cases.length-finished.count} 件主線案，挑戰金牌 →</a>`:'<a class="act" href="#tour">走遍台南 37 區 →</a>'}
       <button class="plain" data-replay>↶ 重玩終章</button></div>
       ${toolBar()}</article>`;
     q('[data-replay]').onclick=()=>{level=0;play()};

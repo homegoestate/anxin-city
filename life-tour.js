@@ -376,8 +376,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
     else stage.querySelector('.lt-map-caption').before(invite);
     const card = encounters[stop.id];
     invite.innerHTML = `<article class="lt-ticket" style="${cardStyle(card)}"><div class="lt-ticket-head"><div><p class="lt-loc">${icon('pin')}${escape(stop.name)} · ${locationLabel(stop)}</p><h2>${escape(card.title)}</h2></div>${emblem(card)}</div><p class="lt-teaser">${escape(card.teaser)}</p><div class="lt-ticket-actions"><button type="button" data-life-invite>${escape(card.invite)} ${icon('arrow')}</button><button type="button" data-life-people aria-haspopup="dialog">${icon('people')} 街上有誰</button></div></article>`;
-    const fieldDistricts = ['shuixian-morning','anping-afternoon','east-morning','guiren-morning','xinhua-morning','yujing-morning','beimen-evening'];
-    if(fieldDistricts.includes(stop.id)) {
+    if(stopById.has(stop.id)) {
       const link = document.createElement('a');
       link.className = 'lt-field-link';
       link.href = './detective/#map-' + stop.id;

@@ -1,4 +1,4 @@
-import { cases, progress } from './cases.js?v=37.0.0';
+import { classicCases as cases, cases as all, progress } from './cases.js?v=38.0.0';
 
 // The notebook belongs to the fictional finale. Its references never replace a local case's facts.
 export const routeBook=[
@@ -12,6 +12,9 @@ export const routeBook=[
 ];
 export const finalName='海風小屋的第七頁';
 export const stages=['核對交屋袋','現場找不同','補上第七頁'];
+// The seven-district campaign and its medals never depend on future side cases.
+export const tourKey='anxin.detective.tour.v1';
+const extra=new Set(all.filter(c=>!cases.includes(c)).map(c=>c.id));
 export const stampKey='anxin.detective.completed.v1';
 export const finalKey='anxin.detective.seabreeze.v1';
 export const missions=district=>cases.filter(c=>c.district===district);
@@ -28,17 +31,20 @@ export function logbook(done,chapter=0){
   const goal=[1,3,5][level-1];
   const hint=goal?`再集 ${goal-stamps.length} 區，升為${ranks[level]}`:
     !unlocked?`再集 ${missing.length} 區，解鎖跨區大案`:!solved?'解開第七頁，升為不動產調查員':
-    level===5?`再破 ${cases.length-count} 案，拿到金牌`:'全區集章，十案與終章全部完成';
-  return {stamps,count,missing,next,unlocked,stage,solved,level,rank:ranks[level-1],hint};
+    level===5?`再破 ${cases.length-count} 案，拿到金牌`:'經典七區、十案與終章全部完成';
+  const collected=[...new Set(all.filter(c=>done.has(c.id)).map(c=>c.district))];
+  const nextTour=all.find(c=>!collected.includes(c.district))||all.find(c=>!done.has(c.id));
+  return {stamps,count,missing,next,unlocked,stage,solved,level,rank:ranks[level-1],hint,collected,nextTour};
 }
 
-// Keep the eight original case IDs plus side games. Only the furthest completed chapter is new.
+// Separating new stamps keeps a cached older site from replacing them when it saves a classic case.
 export function openArchive(storage){
   const done=new Set();
   let chapter=0, durable=!!storage;
   function merge(){
     if(durable)try{
-      for(const id of progress(storage.getItem(stampKey)))done.add(id);
+      for(const id of progress(storage.getItem(stampKey)))if(!extra.has(id))done.add(id);
+      for(const id of progress(storage.getItem(tourKey)))if(extra.has(id))done.add(id);
       const stored=storage.getItem(finalKey);
       if(stored && /^[1-3]$/.test(stored)&&logbook(done).unlocked)chapter=Math.max(chapter,Number(stored));
     }catch{durable=false}
@@ -50,9 +56,12 @@ export function openArchive(storage){
     get book(){return logbook(done,chapter)},
     finish(id){
       merge();
-      if(!cases.some(c=>id===c.id)&&!['pair','life'].includes(id))return;
+      if(!all.some(c=>id===c.id)&&!['pair','life'].includes(id))return;
       done.add(id);
-      if(durable)try{storage.setItem(stampKey,JSON.stringify([...done]))}catch{durable=false}
+      if(durable)try{
+        const side=extra.has(id);
+        storage.setItem(side?tourKey:stampKey,JSON.stringify([...done].filter(k=>extra.has(k)===side)));
+      }catch{durable=false}
     },
     advance(n){
       merge();

@@ -1,3 +1,4 @@
+import {tourCases} from './routes.js?v=38.0.0';
 import {frontierCases} from './frontier.js?v=37.0.0';
 import {stories} from './stories.js';
 
@@ -59,8 +60,10 @@ const price={
  source:{label:'內政部・實價登錄單價怎麼算',url:'https://lvr.land.moi.gov.tw/jsp/qa.jsp'}
 };
 const all=[fraud,parking,price,...stories,...frontierCases];
-export const caseOrder=['fraud','parking','price','loan','heritage','lane','rooftop','gift','mango','salt'];
-export const cases=caseOrder.map(id=>all.find(c=>c.id===id));
+const originalOrder=['fraud','parking','price','loan','heritage','lane','rooftop','gift','mango','salt'];
+export const classicCases=originalOrder.map(id=>all.find(c=>c.id===id));
+export const cases=[...classicCases,...tourCases];
+export const caseOrder=cases.map(c=>c.id);
 export const matches=(item,picks)=>picks.length===2 && item.pair.every(i=>picks.includes(i));
 export const tools=['map','loan','property','inheritance'];
 export function progress(raw){

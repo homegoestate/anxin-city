@@ -1,13 +1,15 @@
-import { cases } from './cases.js?v=37.0.0';
-import { interviews } from './interviews.js?v=37.0.0';
+import { cases } from './cases.js?v=38.0.0';
+import { interviews } from './interviews.js?v=38.0.0';
 import { districtShapes } from '../atlas/geometry.js';
-import { lifeStops } from '../district-tour-data.js?v=27.0.0';
+import { routes, byStop } from './routes.js?v=38.0.0';
+import { streetFood } from './tour.js?v=38.0.0';
 
 const destinations=[...new Set(cases.map(c=>interviews[c.id].stop))];
 const at=stop=>cases.filter(c=>interviews[c.id].stop===stop);
 const district=id=>at(id)[0].district;
-const shortName=s=>district(s)==='東區'?'東區':district(s).slice(0,-1);
+const shortName=s=>district(s).length===2?district(s):district(s).slice(0,-1);
 const stopOf=c=>interviews[c.id].stop;
+const areas=[{id:'main',name:'經典七區',stops:destinations.slice(0,7)},...routes.map(r=>({id:r.id,name:r.name,stops:r.places.map(d=>d.stop.id)}))];
 const walking=id=>cases.find(c=>'walk-'+c.id===id);
 export const fieldRoute=id=>id==='map'||destinations.some(s=>'map-'+s===id)||!!walking(id);
 const letters='ABC';
@@ -19,6 +21,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export function mountField(app,{done,archive,img,showFind,assign,complete}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let paused=reduced.matches, disposed=false, world, mode='loading', route, current, area, phase, position;
+  let region=areas[0], visibleStops=region.stops, wide=false;
   let found, asked, lastReply, pins=[], markers=[], timer, sequence=0;
   app.classList.add('is-field');
   app.innerHTML=`<section class="field" aria-label="小安的台南辦案地圖">
@@ -64,26 +67,33 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
       button.hidden=hide;
       line.toggleAttribute('hidden',hide);dot.toggleAttribute('hidden',hide);
       if(hide)return;
-      const {x,y}=point, [dx,dy]=labelOffsets[i];
+      const {x,y}=point, [dx,dy]=labelOffsets[i%labelOffsets.length];
       const bw=button.offsetWidth/2+2;
       let best;
       for(const [ox,oy] of [[dx,dy],[dx,-dy],[0,-62],[0,60],[-87,-33],[87,39],[-67,73],[69,-80],[-92,0],[92,0],[12,105],[-12,-105]]){
         const px=clamp(x+ox,bw,w-bw),py=clamp(y+oy,82,h-25);
-        const overlaps=occupied.filter(([cx,cy])=>Math.abs(px-cx)<bw*2+4&&Math.abs(py-cy)<46).length;
+        const overlaps=occupied.filter(([cx,cy,b])=>Math.abs(px-cx)<bw+b+3&&Math.abs(py-cy)<46).length;
         const score=overlaps*1000+Math.hypot(px-x-dx,py-y-dy);
         if(!best||best.score>score)best={px,py,score};
       }
+      if(best.score>=1000){
+        for(let px=bw;px<=w-bw;px+=10)for(let py=80;py<h-22;py+=7){
+          if(occupied.some(([cx,cy,b])=>Math.abs(px-cx)<bw+b+3&&Math.abs(py-cy)<46))continue;
+          const score=Math.hypot(px-x,py-y);
+          if(score<best.score)best={px,py,score};
+        }
+      }
       const {px,py}=best;
-      occupied.push([px,py]);button.style.left=px+'px';button.style.top=py+'px';
+      occupied.push([px,py,bw]);button.style.left=px+'px';button.style.top=py+'px';
       for(const [k,v] of Object.entries({x1:x,y1:y,x2:px,y2:py}))line.setAttribute(k,v);
       dot.setAttribute('cx',x);dot.setAttribute('cy',y);
     });
   }
   function pinSet(){
     clearPins();
-    layer.innerHTML=destinations.map(id=>`<button data-zone="${id}" aria-pressed="${area===id}" hidden>${shortName(id)}<span>${at(id).every(c=>done.has(c.id))?'✓':at(id).length}</span></button>`).join('');
-    wires.innerHTML=destinations.map(()=>'<g><line hidden/><circle r="4" hidden/></g>').join('');
-    pins=destinations.map((id,i)=>({id,button:layer.children[i],line:wires.children[i].firstElementChild,dot:wires.children[i].lastElementChild}));
+    layer.innerHTML=visibleStops.map(id=>`<button data-zone="${id}" aria-pressed="${area===id}" hidden>${shortName(id)}<span>${at(id).every(c=>done.has(c.id))?'✓':at(id).length}</span></button>`).join('');
+    wires.innerHTML=visibleStops.map(()=>'<g><line hidden/><circle r="4" hidden/></g>').join('');
+    pins=visibleStops.map((id,i)=>({id,button:layer.children[i],line:wires.children[i].firstElementChild,dot:wires.children[i].lastElementChild}));
   }
   function locate(rows){
     if(phase!=='search'||disposed)return;
@@ -109,8 +119,8 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
       const width=Math.min(w/431,h/472);
       const dx=w/2-255*width,dy=h*.5-342*width;
       poster.innerHTML=`<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${dx} ${dy}) scale(${width})">
-      ${districtShapes.map((d,i)=>`<path d="${d.path}" stroke="#86957b" stroke-width=".8" fill="${cases.some(c=>c.district===d.name)?'#f4c775':['#ccd7b3','#b5cc9e','#e8dbac'][i%3]}"/>`).join('')}</g></svg>`;
-      placePins(destinations.map(id=>{const d=districtShapes.find(d=>d.name===district(id));return {id,x:dx+d.x*width,y:dy+d.y*width,visible:true}}));
+      ${districtShapes.map((d,i)=>`<path d="${d.path}" stroke="#86957b" stroke-width=".8" fill="${visibleStops.some(s=>district(s)===d.name)?'#f4c775':['#ccd7b3','#b5cc9e','#e8dbac'][i%3]}"/>`).join('')}</g></svg>`;
+      placePins(visibleStops.map(id=>{const d=districtShapes.find(d=>d.name===district(id));return {id,x:dx+d.x*width,y:dy+d.y*width,visible:true}}));
     }else{
       if(!poster.querySelector('.paper-player')){
         poster.innerHTML=`<img class="paper-scene" src="${img(current)}" alt=""><img class="paper-player" src="${lane}xiaoan-happy.webp" alt="小安">`;
@@ -128,23 +138,36 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
     if(person)person.style.left=x+'%';
     timer=setTimeout(()=>{if(!disposed&&sequence===token)cb()},paused?0:520);
   }
-  function neighborhood(id){
-    if(!id||!destinations.includes(id)){
-      const local=lifeStops.find(s=>s.id===id);
-      if(local){
-        panel(`<small>台南生活散步</small><h2>${local.name}・${local.title}</h2><p>這區尚未有新委託，先去拜訪街坊，或換一區接案。</p><div class="field-row"><a class="act" href="${stopLink(id)}">到${local.name}散步 →</a><button class="plain" data-return>回委託清單</button></div>`);
-        return;
-      }
-      id=destinations[0];
-    }
+  function neighborhood(id,requested){
+    if(!destinations.includes(id))return;
+    const prevRegion=region;
+    if(requested)region=requested;
+    else if(!region.stops.includes(id))region=areas.find(r=>r.id===byStop(id).region);
+    // A single view never needs more than seven district tags, including on small phones.
+    const start=region.stops.length>7&&region.stops.indexOf(id)>=6?6:0;
+    const group=region.stops.length>7?region.stops.slice(start,start+6):region.stops;
+    const refocus=prevRegion!==region||!pins.length||!visibleStops.includes(id);
     area=id;
+    if(refocus){
+      visibleStops=group;wide=false;pinSet();
+      if(world)world.focusRegion(visibleStops);else illustrated();
+    }
     for(const p of pins)p.button.setAttribute('aria-pressed',String(p.id===id));
-    panel(`<div class="field-strip"><small>小安的辦案地圖</small><b>已破 ${cases.filter(c=>done.has(c.id)).length} / ${cases.length}</b></div>
-      <a href="#passport" class="field-book">辦案護照　${archive.book.rank} · ${archive.book.stamps.length}/7 章 →</a>
-      <h1>今天去哪裡接案？</h1>
-      <div class="zone-list">${destinations.map(s=>`<button data-zone="${s}" aria-pressed="${id===s}">${shortName(s)}</button>`).join('')}</div>
+    const d=byStop(id);
+    panel(`<div class="field-strip"><small>台南 37 區偵探巡迴</small><b>已破 ${cases.filter(c=>done.has(c.id)).length} / ${cases.length} 案</b></div>
+      <div class="tr-links"><a href="#tour-${d.region}">巡迴冊 ${archive.book.collected.length}/37</a><a href="#passport" class="field-book">主線護照 ${archive.book.stamps.length}/7</a></div>
+      <div class="tr-map-top"><select aria-label="切換辦案路線" data-region>${areas.map(r=>`<option value="${r.id}" ${region===r?'selected':''}>${r.name} · ${r.stops.length} 區</option>`).join('')}</select><button class="tr-pick" data-random>隨機接案 ↗</button></div>
+      <div class="zone-list">${region.stops.map(s=>`<button data-zone="${s}" aria-pressed="${id===s}">${shortName(s)}</button>`).join('')}</div>
       <div class="jobs">${at(id).map(c=>`<a href="#walk-${c.id}"><img alt="" src="${img(c)}"><div><small>${done.has(c.id)?'✓ 已破案 · ':''}${interviews[c.id].speaker}・${c.place}</small><strong>${c.title}</strong></div><b>出發<br>→</b></a>`).join('')}</div>
-      <div class="field-row"><a class="plain" href="${stopLink(id)}">逛逛${district(id)} →</a><button class="plain" data-overview>全市視角</button></div>`);
+      ${streetFood(d)}
+      <div class="field-row"><a class="plain" href="${stopLink(id)}">逛逛${district(id)} →</a><button class="plain" data-overview aria-pressed="${wide}">${wide?'聚焦辦案區':'全市視角'}</button></div>`);
+    book.querySelector('[data-region]').onchange=e=>{
+      const next=areas.find(a=>a.id===e.target.value);
+      const target=next.stops.find(s=>at(s).some(c=>!done.has(c.id)))||next.stops[0];
+      neighborhood(target,next);
+      book.querySelector('[data-region]').focus({preventScroll:true});
+      revealStreet();
+    };
   }
   function arrive(){
     if(!here()||phase!=='walk')return;
@@ -160,7 +183,8 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
       <h1>${current.title}</h1>
       <div class="field-speech"><img src="${position}" alt=""><div><b>${t.speaker}　·　${current.place}</b><p>${lastReply===null?t.welcome:t.questions[lastReply].reply}</p></div></div>
       <div class="field-ask">${t.questions.map((question,i)=>`<button data-question="${i}" aria-pressed="${i===lastReply}">${asked.has(i)?'✓ ':''}${question.ask}</button>`).join('')}</div>
-      ${asked.size?'<button class="act accept" data-accept>接下委託，去找線索 →</button>':'<p class="field-note">選一句話，聽聽委託人怎麼說。</p>'}`);
+      ${asked.size?'<button class="act accept" data-accept>接下委託，去找線索 →</button>':'<p class="field-note">選一句話，聽聽委託人怎麼說。</p>'}
+      ${streetFood(byStop(t.stop))}`);
   }
   function beginSearch(){
     if(phase!=='meet'||!asked.size)return;
@@ -210,11 +234,10 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
     loading.hidden=true;
     clearPins();tell('');poster.replaceChildren();
     if(!c){
+      if(world&&current)world.overview();
       phase='map';current=null;
-      const start=destinations.find(s=>'map-'+s===route)||stopOf(archive.book.next||cases[0]);
-      area=start;pinSet();neighborhood(area);
-      if(world)world.focusRegion(destinations);
-      else illustrated();
+      const start=destinations.find(s=>'map-'+s===route)||stopOf(archive.book.next||archive.book.nextTour||cases[0]);
+      neighborhood(start,route==='map'&&areas[0].stops.includes(start)?areas[0]:areas.find(a=>a.id===byStop(start).region));
       return;
     }
     current=c;assign(c);found=new Set();asked=new Set();lastReply=null;
@@ -253,11 +276,17 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
       if(book.querySelector('.jobs')?.getBoundingClientRect().top>innerHeight-65)book.scrollIntoView({block:'nearest'});
       return;
     }
-    if('return' in d)return neighborhood(area);
+    if('random' in d){
+      const fresh=destinations.filter(s=>s!==area&&at(s).every(c=>!done.has(c.id)));
+      const pool=fresh.length?fresh:destinations.filter(s=>s!==area);
+      const target=pool[Math.floor(Math.random()*pool.length)];
+      location.hash='walk-'+(at(target).find(c=>!done.has(c.id))||at(target)[0]).id;
+      return;
+    }
     if('overview' in d){
       if(!world){location.href='../?start=life';return}
-      const wide=b.getAttribute('aria-pressed')!=='true';
-      world.focusRegion(wide?[]:destinations);
+      wide=!wide;
+      world.focusRegion(wide?[]:visibleStops);
       b.setAttribute('aria-pressed',String(wide));b.textContent=wide?'聚焦辦案區':'全市視角';return;
     }
     if('skip' in d&&phase==='walk'){

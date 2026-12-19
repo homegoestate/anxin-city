@@ -1,6 +1,7 @@
-import { cases } from './cases.js?v=37.0.0';
+import {tourBanner} from './tour.js?v=38.0.0';
+import { classicCases as cases } from './cases.js?v=38.0.0';
 import { badgeArt, badgeNames } from './badges.js?v=37.0.0';
-import { routeBook, finalName, missions, stages } from './archive.js?v=37.0.0';
+import { routeBook, finalName, missions, stages } from './archive.js?v=38.0.0';
 
 const face='../first-day/lantern/assets/xiaoan-happy.webp';
 export const enamel=d=>`<span class="pp-pin" aria-hidden="true">${badgeArt(d)}</span>`;
@@ -11,7 +12,7 @@ const action=book=>book.solved?'查看結案紀念卡':book.stage?'繼續終章�
 export function previewBook(book){
   return `<a href="#passport" class="pp-preview">
     <span class="pp-stack">${[...book.stamps,...book.missing].slice(0,3).map(r=>enamel(r.district)).join('')}</span>
-    <span><b>小安的辦案護照　${book.stamps.length}/7</b><small>Lv.${book.level}　${book.rank} · ${book.unlocked?action(book):'集章解鎖跨區大案'}</small></span>
+    <span><b>經典辦案護照　${book.stamps.length}/7</b><small>Lv.${book.level}　${book.rank} · ${book.unlocked?action(book):'集章解鎖跨區大案'}</small></span>
     <strong>→</strong></a>`;
 }
 export function reward(item,before,book,walking){
@@ -64,9 +65,10 @@ export function mountPassport(app,{archive,modal}){
       <div class="pp-level"><b>Lv.${book.level}</b> ${book.rank}</div>
       <div class="pp-track" aria-hidden="true">${routeBook.map((_,i)=>`<i class="${i<book.stamps.length?'pp-fill':''}"></i>`).join('')}</div>
       <p>${book.hint}</p></div><img src="${face}" alt=""></section>
-    <div class="pp-nav"><a href="#map">← 台南辦案地圖</a><b>已破 ${book.count} / ${cases.length} 案</b></div>
-    <section class="pp-collection"><div class="pp-row"><h2>台南限定徽章</h2><strong>${book.stamps.length} / 7 區</strong></div>
-    <p>每區破一案就能蓋章。點徽章接案或翻看線索卡。</p>
+    ${tourBanner(book)}
+    <div class="pp-nav"><a href="#map">← 台南辦案地圖</a><b>主線已破 ${book.count} / ${cases.length} 案</b></div>
+    <section class="pp-collection"><div class="pp-row"><h2>七區主線徽章</h2><strong>${book.stamps.length} / 7 區</strong></div>
+    <p>下列七區各破一案就能解鎖終章。點徽章接案或翻看線索卡。</p>
     <div class="pp-grid">${routeBook.map((row,i)=>{
       const has=earned(book,row);
       return `<button data-badge="${i}" class="${has?'pp-earned':''}">${enamel(row.district)}

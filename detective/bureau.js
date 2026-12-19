@@ -1,11 +1,14 @@
-import { cases, matches } from './cases.js?v=37.0.0';
-import { openArchive } from './archive.js?v=37.0.0';
-import { mountPassport, previewBook, reward } from './passport.js?v=37.0.0';
-import { mountFinale } from './finale.js?v=37.0.0';
+import { tourBanner, tourRoute, mountTour, tourReward, streetFood } from './tour.js?v=38.0.0';
+import { byDistrict, routes, scenery } from './routes.js?v=38.0.0';
+import { seal } from './seals.js?v=38.0.0';
+import { cases, matches } from './cases.js?v=38.0.0';
+import { openArchive } from './archive.js?v=38.0.0';
+import { mountPassport, previewBook, reward } from './passport.js?v=38.0.0';
+import { mountFinale } from './finale.js?v=38.0.0';
 import { mountLife } from './life.js';
 import { mountPair } from './pair.js';
-import { interviews } from './interviews.js?v=37.0.0';
-import { fieldRoute, mountField } from './field.js?v=37.0.0';
+import { interviews } from './interviews.js?v=38.0.0';
+import { fieldRoute, mountField } from './field.js?v=38.0.0';
 import { companionTools } from '../tool-routes.js';
 import { lineMessage, lineProfile, officialLine, officialWebsite } from '../service-hub.js';
 
@@ -20,17 +23,16 @@ function save(id) {
 }
 function saveNote(){
   document.querySelector('#save-note').textContent=archive.durable?
-    '本機只記錄完成章及終章進度。雙人答案、試住金額不存檔。換裝置或清除瀏覽資料無法帶走護照。':
+    '本機只記錄主線、巡迴完成章與終章進度。雙人答案、試住金額不存檔。換裝置或清除瀏覽資料無法帶走護照。':
     '目前無法使用本機儲存，護照進度只保留到關閉或重新整理本頁。';
 }
 const lane='../first-day/lantern/assets/';
 const pictures=['assets/market-story','first-day/handover/garage','first-day/daylife-morning','assets/anping-story','fucheng/assets/shennong','first-day/daylife-afternoon','first-day/daylife-evening','fucheng/assets/south-gate','assets/scenery-hills','assets/scenery-coast'];
-const districts={'中西區':'west-central','安平區':'anping','東區':'east','歸仁區':'guiren','新化區':'xinhua','玉井區':'yujing','北門區':'beimen'};
 const tools={map:{name:'台南房產地圖',url:officialWebsite+'tainan-map/'},...companionTools};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const external=(url,label,css='')=>`<a class="${css}" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`;
 const no=c=>String(cases.indexOf(c)+1).padStart(2,'0');
-const img=c=>`../${pictures[cases.indexOf(c)]}.webp`;
+const img=c=>`../${pictures[cases.indexOf(c)]||'assets/'+scenery[byDistrict(c.district).region]}.webp`;
 function toolBar(){
   return `<section class="toolbox"><h2>帶著問題，繼續查</h2><div>
   <a href="../?start=assess">買房評估 →</a>${Object.values(tools).map(t=>external(t.url,t.name)).join('')}
@@ -46,25 +48,35 @@ function go(id){
   else location.hash=id;
 }
 function home(){
-  const next=archive.book.next, num=cases.filter(c=>done.has(c.id)).length;
+  const next=archive.book.next||archive.book.nextTour, num=cases.filter(c=>done.has(c.id)).length;
   const entry=next||cases[0];
   app.innerHTML=`<section class="poster">
    <div class="cast" aria-hidden="true"><img src="${lane}xiaoan-happy.webp" alt=""><img src="${lane}yang-happy.webp" alt=""></div>
-   <div class="invitation"><div class="eyebrow">臺南市　✦　七區十案</div>
+   <div class="invitation"><div class="eyebrow">臺南市　✦　37 區・40 案</div>
    <h1><span>楊代書的</span>不動產偵探社</h1>
-   <p>${!num?'阿雯的尾款就要匯出，手機卻跳出一句<br>「帳號換了！」你會先查哪兩樣東西？':next?'下一件委託來自'+entry.district+'。<br>'+entry.title:'七區十案都解開了。<br>換個決定，看看故事會走到哪裡？'}</p>
+   <p>${!num?'阿雯的尾款就要匯出，手機卻跳出一句<br>「帳號換了！」你會先查哪兩樣東西？':next?'下一件委託來自'+entry.district+'。<br>'+entry.title:'37 區・40 案都解開了。<br>換個決定，看看故事會走到哪裡？'}</p>
    <div class="visit-actions"><a class="act visit-map" href="#map">和小安上街查案　→</a>
    <a class="act gold" href="#${entry.id}">桌上辦案</a></div>
    </div>
   </section>
+  ${tourBanner(archive.book)}
   ${previewBook(archive.book)}
   <div class="sidegames">
    <a href="#pair"><img src="${lane}momo-happy.webp" alt=""><div><small>${done.has('pair')?'✓ 已完成':'雙人一起玩'}</small><strong>買房默契大考驗</strong></div><span>→</span></a>
    <a href="#life"><img src="${lane}aho-happy.webp" alt=""><div><small>${done.has('life')?'✓ 已完成':'選家庭・算生活費'}</small><strong>台南試住 30 天</strong></div><span>→</span></a>
   </div>
   <section aria-label="自由選案"><div class="section-head"><h2>今天想查哪一案？</h2><b id="count">已破 ${num} / ${cases.length}</b></div>
-  <div class="folders">${cases.map(c=>`<a class="folder" href="#${c.id}"><div><img loading="lazy" src="${img(c)}" alt=""><span>${c.district}</span>${done.has(c.id)?'<b>已破案</b>':''}</div><small>案件　${no(c)}</small><strong>${c.title}</strong></a>`).join('')}</div></section>
+  <div class="tr-route"><p>從主線開始，或挑一條路線看案件。</p><select class="tr-select" aria-label="按路線挑案件">
+   <option value="main">經典七區 · 十案</option>${routes.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}<option value="all">全部 40 案</option></select></div>
+  <div class="folders"></div></section>
   ${toolBar()}`;
+  const select=app.querySelector('.tr-select');
+  select.value=entry.ref?byDistrict(entry.district).region:'main';
+  const show=()=>{
+    const list=cases.filter(c=>select.value==='all'||(select.value==='main'?!c.ref:byDistrict(c.district).region===select.value));
+    app.querySelector('.folders').innerHTML=list.map(c=>`<a class="folder" href="#${c.id}"><div><img loading="lazy" src="${img(c)}" alt="">${c.ref?`<i class="tr-folder">${seal(byDistrict(c.district))}</i>`:''}<span>${c.district}</span>${done.has(c.id)?'<b>已破案</b>':''}</div><small>案件　${no(c)}</small><strong>${c.title}</strong></a>`).join('');
+  };
+  select.onchange=show;show();
 }
 let item, picks, peeked, field, onSite=false;
 const cover=(step)=>`<div class="case-head"><img src="${img(item)}" alt=""><div><small>案件 ${no(item)}　 /　${item.district}・${item.place}</small><h1>${item.title}</h1></div></div>
@@ -125,6 +137,7 @@ function investigate(){
   const ready=picks.length===2;
   app.innerHTML=`<article class="filecase">${cover(0)}
   ${onSite?'<p class="lead">三件物證都找到了。把最有關係的兩件放在一起，看看哪裡不對。</p>':`<a class="join-street" href="#walk-${item.id}">去${item.district}現場，和${interviews[item.id].speaker}聊聊 →</a><p class="lead">${item.lead}</p>`}
+  ${streetFood(byDistrict(item.district))}
   <div class="felt"><h2>${item.task}</h2><p>點開物證，選兩件放入比對。</p>
     <div class="objects">${item.clues.map((c,i)=>`<button data-open="${i}" aria-pressed="${picks.includes(i)}">${prop(c)}<strong>${letters[i]} · ${c.title}</strong><small>${picks.includes(i)?'✓ 已放入':peeked.has(i)?'再查看':'放大看'}</small></button>`).join('')}</div>
   </div>
@@ -173,7 +186,7 @@ function solved(){
   app.innerHTML=`<article class="filecase">${cover(2)}
   <div class="insight success"><b>破案！</b><p>${item.choices[item.correct].feedback}</p></div>
   <aside class="yang-note"><img src="${lane}yang-calm.webp" alt=""><div><b>楊代書・現場解說</b><p>${interviews[item.id].debrief}</p></div></aside>
-  ${reward(item,before,archive.book,onSite)}
+  ${item.ref?tourReward(item,before,archive.book,done,onSite):reward(item,before,archive.book,onSite)+tourBanner(archive.book)}
   <a href="#map" class="join-street">回台南地圖，找下一件委託 →</a>
   <section class="agency"><div class="tip"><img src="${lane}yang-happy.webp" alt="楊代書"><div><small>宏國地政 × 易丞地政</small><h2>如果你來問，我們會怎麼查？</h2></div></div>
   <p>勾選想帶去問的項目，下面的提問會跟著改。</p>
@@ -184,11 +197,12 @@ function solved(){
   ${external(lineProfile,'查看官方帳號','plain')}</div></section>
   <div class="references"><strong>這一案還能看</strong>
   ${external(item.source.url,item.source.label)}
-  ${external('../atlas/?district='+districts[item.district],item.district+'生活地圖')}
+  ${external('../atlas/?district='+byDistrict(item.district).id,item.district+'生活地圖')}
   ${item.id==='parking'?'<a href="../first-day/handover/">跟小安到地下室點交 →</a>':''}
-  ${item.id==='fraud'?external('https://165.npa.gov.tw/','165 全民防騙網'):external(tool.url,tool.name)}
+  ${item.id==='fraud'?external('https://165.npa.gov.tw/','165 全民防騙網'):
+    item.ref&&item.tool==='property'?'<a href="../first-day/handover/">跟小安練習交屋點交 →</a>':external(tool.url,tool.name)}
   ${item.id==='gift'?'<small>傳承工具可試算遺產稅，生前贈與要另外核對。</small>':''}</div>
-  <div class="actions"><a class="act" href="#${next?(onSite?'walk-':'')+next.id:'pair'}">${next?'下一案・'+next.title:'十案完成！挑戰雙人默契'} →</a>
+  <div class="actions"><a class="act" href="#${next?(onSite?'walk-':'')+next.id:'pair'}">${next?'下一案・'+next.title:'四十案完成！挑戰雙人默契'} →</a>
   <button class="plain" data-again>↶ 重玩本案</button><button class="plain" data-share>複製案件網址</button></div>
   </article>${toolBar()}`;
   const checks=[...app.querySelectorAll('[data-step]')];
@@ -218,6 +232,12 @@ function route(){
     field.navigate(id);focusPage();return;
   }
   field?.destroy();field=null;
+  if(tourRoute(id)){
+    document.querySelector('#desk-link').hidden=false;
+    document.title='台南 37 區偵探巡迴｜宏國地政 × 易丞地政';
+    mountTour(app,{archive,modal,id});
+    focusPage();return;
+  }
   if(id==='passport'||id==='finale'){
     document.querySelector('#desk-link').hidden=false;
     document.title=(id==='passport'?'小安的辦案護照':'海風小屋的第七頁')+'｜楊代書的不動產偵探社';
