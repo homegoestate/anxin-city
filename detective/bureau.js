@@ -3,6 +3,8 @@ import { byDistrict, routes, scenery } from './routes.js?v=38.0.0';
 import { seal } from './seals.js?v=38.0.0';
 import { cases, matches } from './cases.js?v=38.0.0';
 import { openArchive } from './archive.js?v=38.0.0';
+import { openLetters, accepts } from './ledger.js?v=39.0.0';
+import { mountSupper, supperInvite } from './supper.js?v=39.0.0';
 import { mountPassport, previewBook, reward } from './passport.js?v=38.0.0';
 import { mountFinale } from './finale.js?v=38.0.0';
 import { mountLife } from './life.js';
@@ -16,14 +18,15 @@ const app=document.querySelector('#app'), modal=document.querySelector('#evidenc
 let store;
 try {store=window.localStorage}catch{}
 const archive=openArchive(store);
+const ledger=openLetters(store,archive);
 const {done}=archive;
 function save(id) {
   archive.finish(id);
   saveNote();
 }
 function saveNote(){
-  document.querySelector('#save-note').textContent=archive.durable?
-    '本機只記錄主線、巡迴完成章與終章進度。雙人答案、試住金額不存檔。換裝置或清除瀏覽資料無法帶走護照。':
+  document.querySelector('#save-note').textContent=archive.durable&&ledger.durable?
+    '本機保存破案、集章、來信與解謎關卡進度。雙人答案、試住金額不存檔。換瀏覽器、裝置或清除資料無法帶走護照。':
     '目前無法使用本機儲存，護照進度只保留到關閉或重新整理本頁。';
 }
 const lane='../first-day/lantern/assets/';
@@ -60,6 +63,7 @@ function home(){
    </div>
   </section>
   ${tourBanner(archive.book)}
+  ${supperInvite(ledger)}
   ${previewBook(archive.book)}
   <div class="sidegames">
    <a href="#pair"><img src="${lane}momo-happy.webp" alt=""><div><small>${done.has('pair')?'✓ 已完成':'雙人一起玩'}</small><strong>買房默契大考驗</strong></div><span>→</span></a>
@@ -186,6 +190,7 @@ function solved(){
   app.innerHTML=`<article class="filecase">${cover(2)}
   <div class="insight success"><b>破案！</b><p>${item.choices[item.correct].feedback}</p></div>
   <aside class="yang-note"><img src="${lane}yang-calm.webp" alt=""><div><b>楊代書・現場解說</b><p>${interviews[item.id].debrief}</p></div></aside>
+  ${supperInvite(ledger,byDistrict(item.district).region)}
   ${item.ref?tourReward(item,before,archive.book,done,onSite):reward(item,before,archive.book,onSite)+tourBanner(archive.book)}
   <a href="#map" class="join-street">回台南地圖，找下一件委託 →</a>
   <section class="agency"><div class="tip"><img src="${lane}yang-happy.webp" alt="楊代書"><div><small>宏國地政 × 易丞地政</small><h2>如果你來問，我們會怎麼查？</h2></div></div>
@@ -214,6 +219,7 @@ function solved(){
   };
   app.querySelector('[data-again]').onclick=route;
   app.querySelector('[data-share]').onclick=e=>copyLink(e.currentTarget);
+  saveNote();
   focusPage();
 }
 function route(){
@@ -232,10 +238,17 @@ function route(){
     field.navigate(id);focusPage();return;
   }
   field?.destroy();field=null;
+  if(accepts(id)){
+    document.querySelector('#desk-link').hidden=false;
+    document.title='阿嬤的四季食堂｜台南偵探巡迴・宏國地政 × 易丞地政';
+    mountSupper(app,{ledger,id,focusPage,saveNote,toolBar});
+    return;
+  }
   if(tourRoute(id)){
     document.querySelector('#desk-link').hidden=false;
     document.title='台南 37 區偵探巡迴｜宏國地政 × 易丞地政';
     mountTour(app,{archive,modal,id});
+    app.querySelector('.tr-log').insertAdjacentHTML('afterend',supperInvite(ledger));
     focusPage();return;
   }
   if(id==='passport'||id==='finale'){
@@ -243,6 +256,7 @@ function route(){
     document.title=(id==='passport'?'小安的辦案護照':'海風小屋的第七頁')+'｜楊代書的不動產偵探社';
     const render=id==='passport'?mountPassport:mountFinale;
     render(app,{archive,modal,focusPage,saveNote,toolBar});
+    if(id==='passport')app.insertAdjacentHTML('afterbegin',supperInvite(ledger));
     focusPage();return;
   }
   item=cases.find(c=>c.id===id);
