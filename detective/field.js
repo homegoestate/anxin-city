@@ -155,7 +155,7 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
     for(const p of pins)p.button.setAttribute('aria-pressed',String(p.id===id));
     const d=byStop(id);
     panel(`<div class="field-strip"><small>台南 37 區偵探巡迴</small><b>已破 ${cases.filter(c=>done.has(c.id)).length} / ${cases.length} 案</b></div>
-      <div class="tr-links"><a href="#tour-${d.region}">巡迴冊 ${archive.book.collected.length}/37</a><a href="#passport" class="field-book">主線護照 ${archive.book.stamps.length}/7</a></div>
+      <div class="tr-links"><a href="#dining" class="inn-field">四季食堂</a><a href="#tour-${d.region}">巡迴冊 ${archive.book.collected.length}/37</a><a href="#passport" class="field-book">主線護照 ${archive.book.stamps.length}/7</a></div>
       <div class="tr-map-top"><select aria-label="切換辦案路線" data-region>${areas.map(r=>`<option value="${r.id}" ${region===r?'selected':''}>${r.name} · ${r.stops.length} 區</option>`).join('')}</select><button class="tr-pick" data-random>隨機接案 ↗</button></div>
       <div class="zone-list">${region.stops.map(s=>`<button data-zone="${s}" aria-pressed="${id===s}">${shortName(s)}</button>`).join('')}</div>
       <div class="jobs">${at(id).map(c=>`<a href="#walk-${c.id}"><img alt="" src="${img(c)}"><div><small>${done.has(c.id)?'✓ 已破案 · ':''}${interviews[c.id].speaker}・${c.place}</small><strong>${c.title}</strong></div><b>出發<br>→</b></a>`).join('')}</div>
@@ -321,9 +321,9 @@ export function mountField(app,{done,archive,img,showFind,assign,complete}){
   app.addEventListener('click',action);
   setPause(paused);
   reduced.addEventListener('change',motionChanged);
-  import('../life-world.js?v=36.0.0').then(({createLifeWorld})=>{
+  import('../life-world.js?v=40.0.0').then(({createLifeWorld})=>{
     if(disposed||mode!=='loading')return;
-    world=createLifeWorld({canvas,onChoose:resident,onResident:resident,onSelectLabels:placePins,onFieldPoints:locate,onInspect:inspect,
+    world=createLifeWorld({canvas,onDining:()=>location.hash="dining",onChoose:resident,onResident:resident,onSelectLabels:placePins,onFieldPoints:locate,onInspect:inspect,
       onArrive:id=>{if(current&&id===stopOf(current))arrive()},onError:lite});
     mode='3d';stage.dataset.mode=mode;setPause(paused);loadRoute();
   }).catch(lite);

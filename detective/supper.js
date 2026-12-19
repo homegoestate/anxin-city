@@ -62,6 +62,7 @@ export function mountSupper(app,{ledger,id,focusPage,saveNote,toolBar}){
       <div class="su-scene" role="img" aria-label="夕陽下，四季食堂為團圓飯亮起燈">${supperArt('house')}</div>
       <div class="su-covertext"><small>台南偵探巡迴　／　四封來信</small><h1>${name}</h1>
       <p>${whole.step===2?'阿嬤把小安的碗筷也擺好了。翻翻四封來信，或回去看看最後那一桌。':'「交屋前，阿嬤想再請老朋友吃一次飯。小安，桌上這份文件怪怪的，你來幫我看一下？」'}</p>
+      <a class="inn-visit" href="#dining">${whole.step===2?'入席吃團圓飯':'走進 3D 食堂，找阿嬤聊聊'} →</a>
       <a class="act gold" data-start-letter href="${target(next.id)}">${next.id==='whole'?(next.step===2?'再看團圓結局':'挑戰全台南大案'):next.unlocked?readyText(next)+' · '+files[next.id].mark:'從'+next.route.name+'找線索'} →</a></div>
     </section>
     <div class="su-sub"><h2>桌上的四封信</h2><b>${number} / 12 份線索</b></div>
@@ -198,6 +199,7 @@ export function mountSupper(app,{ledger,id,focusPage,saveNote,toolBar}){
       <div class="su-top">${art(key)}<div><small>${whole?'全台南大案　✦　結案':'密件已收進食堂　·　'+ledger.get('whole').finished.length+' / 4'}</small>
         <h1>${whole?'最後一席，留給小安':info.note}</h1></div></div>
       <p>${info.options[info.right][1]}</p>
+      <a class="inn-visit" href="#dining">${whole?'阿嬤開飯了！回 3D 食堂入席':'帶著這封信回 3D 食堂'} →</a>
       ${whole?`<p class="su-last">${info.ending}</p>`:`<small>來自 ${r.clues.map(d=>d.name+'的'+d.stop.resident).join('、')}</small>`}
       </div>
       <aside class="yang-note"><img src="../first-day/lantern/assets/yang-calm.webp" alt=""><div>

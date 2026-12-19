@@ -126,7 +126,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
       <button type="button" class="lt-assess" data-buyer-open aria-haspopup="dialog">買房評估<span aria-hidden="true"> ↗</span></button>
       <button type="button" class="lt-exit" data-life-activities aria-haspopup="dialog" aria-label="故事與任務">故事<span class="lt-and">與</span>任務</button>
     </nav></header>
-    <main class="lt-main"><section class="lt-stage" aria-label="台南 37 區的街坊場景"><canvas class="lt-canvas" aria-hidden="true"></canvas><div class="lt-labels"></div>
+    <main class="lt-main"><section class="lt-stage" aria-label="台南 37 區的街坊場景"><canvas class="lt-canvas" aria-hidden="true"></canvas><div class="lt-labels"></div><a class="lt-inn" href="./detective/#dining" aria-label="前往阿嬤的四季食堂，故事地標"><span aria-hidden="true">♨</span> 四季食堂</a>
       <div class="lt-static" hidden role="img" aria-label="街區散步插畫"><canvas class="lt-map-art" hidden></canvas></div>
       <div class="lt-map-tools"><button type="button" data-life-districts aria-haspopup="dialog">${icon('pin')} 37 區選單</button><button type="button" data-national-overview data-city-chapter="taiwan" aria-haspopup="dialog">往外看全台 ↗</button><button type="button" data-life-overview>${icon('map')} 全市全景</button>
       <label class="lt-region-filter"><span class="lt-sr">地圖地名顯示方式</span><select data-life-region><option value="">全市地名</option><option value="landmarks">只看圖示</option><optgroup label="依主題看地名">${tourRegions.map(region => `<option value="${region.id}">${escape(region.name)}</option>`).join('')}</optgroup></select></label><button type="button" data-season-guide aria-haspopup="dialog">${icon('calendar')} 台南風味曆</button></div>
@@ -142,6 +142,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   document.body.append(dialog);
 
   const stage = dialog.querySelector('.lt-stage');
+  const innLink = stage.querySelector('.lt-inn');
   const labelLayer = dialog.querySelector('.lt-labels');
   const talk = dialog.querySelector('.lt-talk');
   const invite = dialog.querySelector('.lt-invite');
@@ -482,6 +483,7 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
     if (disposed || textMode) return;
     textMode = true;
     dialog.dataset.render = 'text';
+    innLink.classList.remove('anchored');innLink.style.left='';innLink.style.top='';
     const old = world;
     world = null;
     old?.destroy();
@@ -667,17 +669,25 @@ export async function openLifeTour(initialStoryId, trigger, { overview: showOver
   dialog.querySelector('#lt-title').focus({preventScroll:true});
   if (selected && resumePanel === selected && marketStory.phase() !== 'idle') marketStory.handle('resume');
   try {
-    const {createLifeWorld} = await import('./life-world.js?v=36.0.0');
+    const {createLifeWorld} = await import('./life-world.js?v=40.0.0');
     if (disposed) return;
     const initialStreet = dialog.dataset.view === 'street' ? selected : null;
-    const created = await createLifeWorld({canvas,initialStreet,onChoose:id => street(id,true),onExit:id => travelTo(id),onMarketVendor:key => marketStory.openVendor(key),onResident:(id,key) => {
+    const created = await createLifeWorld({canvas,initialStreet,onDining:()=>innLink.click(),onChoose:id => street(id,true),onExit:id => travelTo(id),onMarketVendor:key => marketStory.openVendor(key),onResident:(id,key) => {
       if (key === 'resident' && selected === id && marketStory.entry(id)) marketStory.handle('resume');
       else choose(id,true,key);
     },onArrive:arrive,onError:fallback,
-      onSelectLabels:(rows, protectedAreas = []) => {
+      onSelectLabels:(rows, protectedAreas = [], inn) => {
         if (!disposed && !textMode && dialog.dataset.view === 'overview') {
           labelRows = rows;
-          keepClear = protectedAreas;
+          const w=innLink.offsetWidth,h=innLink.offsetHeight;
+          const x=Math.max(6,Math.min(stage.clientWidth-w-6,Math.round(inn.x-w/2)));
+          const y=Math.round(inn.y-h-2);
+          const shown=inn.visible&&inn.x>=0&&inn.x<=stage.clientWidth&&y>57&&y+h<stage.clientHeight-72;
+          innLink.classList.toggle('anchored',shown);
+          innLink.style.left=shown?x+'px':'';
+          innLink.style.top=shown?y+'px':'';
+          const left=innLink.offsetLeft,top=innLink.offsetTop;
+          keepClear = [...protectedAreas,{left:left-3,top:top-3,right:left+w+3,bottom:top+h+4}];
           projectLabels(labelLayer,pins,rows,regionPicker.value,keepClear);
         }
       }});

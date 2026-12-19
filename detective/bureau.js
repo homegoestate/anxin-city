@@ -4,13 +4,14 @@ import { seal } from './seals.js?v=38.0.0';
 import { cases, matches } from './cases.js?v=38.0.0';
 import { openArchive } from './archive.js?v=38.0.0';
 import { openLetters, accepts } from './ledger.js?v=39.0.0';
-import { mountSupper, supperInvite } from './supper.js?v=39.0.0';
+import { mountDining } from './dining.js?v=40.0.0';
+import { mountSupper, supperInvite } from './supper.js?v=40.0.0';
 import { mountPassport, previewBook, reward } from './passport.js?v=38.0.0';
 import { mountFinale } from './finale.js?v=38.0.0';
 import { mountLife } from './life.js';
 import { mountPair } from './pair.js';
 import { interviews } from './interviews.js?v=38.0.0';
-import { fieldRoute, mountField } from './field.js?v=38.0.0';
+import { fieldRoute, mountField } from './field.js?v=40.0.0';
 import { companionTools } from '../tool-routes.js';
 import { lineMessage, lineProfile, officialLine, officialWebsite } from '../service-hub.js';
 
@@ -82,7 +83,7 @@ function home(){
   };
   select.onchange=show;show();
 }
-let item, picks, peeked, field, onSite=false;
+let dining,item, picks, peeked, field, onSite=false;
 const cover=(step)=>`<div class="case-head"><img src="${img(item)}" alt=""><div><small>案件 ${no(item)}　 /　${item.district}・${item.place}</small><h1>${item.title}</h1></div></div>
 <ol class="steps">${['找物證','做決定','看解答'].map((s,i)=>`<li ${step===i?'aria-current="step"':''}>${i<step?'✓':'0'+(i+1)}　${s}</li>`).join('')}</ol>`;
 const letters=['A','B','C'];
@@ -227,6 +228,7 @@ function route(){
   archive.merge();saveNote();
   const id=location.hash.slice(1);
   document.querySelector('#pass-link').hidden=id==='passport';
+  dining?.destroy();dining=null;
   onSite=fieldRoute(id);
   if(onSite){
     document.querySelector('#desk-link').hidden=false;
@@ -238,6 +240,12 @@ function route(){
     field.navigate(id);focusPage();return;
   }
   field?.destroy();field=null;
+  if(id==='dining'){
+    document.querySelector('#desk-link').hidden=false;
+    document.title='阿嬤的四季食堂・3D 小劇場｜宏國地政 × 易丞地政';
+    dining=mountDining(app,{ledger,archive,store});
+    focusPage();return;
+  }
   if(accepts(id)){
     document.querySelector('#desk-link').hidden=false;
     document.title='阿嬤的四季食堂｜台南偵探巡迴・宏國地政 × 易丞地政';

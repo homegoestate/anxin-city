@@ -10,6 +10,7 @@ import { makeDistrictMiniature } from './district-miniatures.js?v=27.0.0';
 import { makeStreetNeighborhood, marketVendorAt, planWalk, walkablePoint } from './street-scenery.js?v=32.0.0';
 import { dressMarketScene } from './market-craft.js?v=31.0.0';
 import { mountStreetHorizon, streetLighting } from './street-horizon.js?v=32.0.0';
+import { makeInnMarker } from './inn-map.js?v=40.0.0';
 import { makeEvidence } from './detective/props.js';
 
 // SVG label points are inside their districts. The small southern districts use
@@ -276,7 +277,7 @@ function disposeObjects(group) {
   for(const material of materials) material.dispose();
 }
 
-export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError,onResident,onExit,onMarketVendor,onFieldPoints,onInspect,initialStreet=null}) {
+export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError,onResident,onExit,onMarketVendor,onFieldPoints,onInspect,onDining,initialStreet=null}) {
   const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   renderer.setClearColor(0x56969a);
@@ -307,6 +308,8 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
   const {ground,picks}=terrain(map);
   const k=createModelKit();
   coastalScenery(map,k,ground);
+  const inn=makeInnMarker(k);
+  map.add(inn);picks.push(inn);
   const townsfolk=createOverviewWalkers(k,ground,mapX);
   map.add(townsfolk.root);picks.push(townsfolk.root);
   const skies=new Map();
@@ -416,7 +419,9 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
       const x=(point.x+1)*width/2, y=(1-point.y)*height/2;
       result.push({id:p.id,x,y,visible:(!selected||selected===p.id)&&point.z>-1&&point.z<1&&x>=0&&x<=width&&y>=0&&y<=height});
     }
-    onSelectLabels(result,streetPlace?[]:townsfolk.labelGaps(camera,width,height));
+    const anchor=inn.position.clone().add(new THREE.Vector3(0,3.92,0)).project(camera);
+    onSelectLabels(result,streetPlace?[]:townsfolk.labelGaps(camera,width,height),
+      {x:(anchor.x+1)*width/2,y:(1-anchor.y)*height/2,visible:!streetPlace&&!selected&&Math.abs(anchor.z)<1});
   }
   function renderCamera(){
     if(!streetPlace)return camera;
@@ -760,6 +765,7 @@ export function createLifeWorld({canvas,onChoose,onArrive,onSelectLabels,onError
     if(!hit) return;
     let obj=hit.object,guest=null,exit=null,vendor=null,overviewGuest=false;
     while(obj){
+      if(obj.userData.dining&&onDining){onDining();return;}
       if(obj.userData.evidenceIndex!=null){walkToEvidence(obj.userData.evidenceIndex);return;}
       guest ||= obj.userData.guestKey;exit ||= obj.userData.exitId;vendor ||= obj.userData.marketVendor;overviewGuest ||= !!obj.userData.overviewWalker;
       if(obj.userData.stopId)break;
